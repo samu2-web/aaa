@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrgAmbi - Organización Ambidiestra</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#1a1a2e;color:#fff;min-height:100vh}
+
+/* SETUP */
+#setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.setup-card{background:#16213e;border-radius:20px;padding:40px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.setup-card h1{font-size:2.4em;text-align:center;margin-bottom:6px;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.setup-card .sub{text-align:center;color:#888;margin-bottom:24px;font-size:.95em}
+.concept-box{background:#0f3460;border-radius:12px;padding:16px;margin-bottom:22px;font-size:.82em;color:#ccc;line-height:1.6;border-left:4px solid #667eea}
+.concept-box strong{color:#fff}
+.num-selector{text-align:center;margin-bottom:20px}
+.num-selector span{color:#aaa;margin-right:10px}
+.num-btn{width:42px;height:42px;border:2px solid #667eea;background:transparent;color:#667eea;border-radius:50%;font-size:1.1em;cursor:pointer;margin:0 4px;transition:all .2s}
+.num-btn.active{background:#667eea;color:#fff}
+.player-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.pi label{display:block;margin-bottom:4px;font-size:.82em;font-weight:600}
+.pi input{width:100%;padding:10px 14px;border:2px solid #333;border-radius:10px;background:#0f3460;color:#fff;font-size:.95em}
+.pi input:focus{outline:none;border-color:#667eea}
+.btn-start{width:100%;padding:14px;background:linear-gradient(135deg,#667eea,#764ba2);border:none;border-radius:12px;color:#fff;font-size:1.1em;font-weight:bold;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(102,126,234,.4)}
+.win-cond{text-align:center;margin-top:14px;font-size:.78em;color:#666}
+.win-cond strong{color:#f1c40f}
+
+/* GAME */
+#game-screen{display:none;flex-direction:column;align-items:center;padding:15px;gap:15px}
+.g-header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1180px}
+.g-title{font-size:1.4em;font-weight:bold;color:#667eea}
+.g-round{color:#888;font-size:.9em}
+.g-layout{display:flex;gap:15px;width:100%;max-width:1180px;align-items:flex-start}
+
+/* BOARD */
+#board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px;width:560px;height:560px;flex-shrink:0}
+.space{border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;position:relative;text-align:center;cursor:default;transition:transform .15s;overflow:visible}
+.space:hover{transform:scale(1.06);z-index:20}
+.space-icon{font-size:1.3em}
+.space-name{font-size:.47em;line-height:1.15;margin-top:2px;font-weight:600}
+.space.start{background:#f1c40f;color:#333}
+.space.explotacion{background:#2471a3;color:#fff}
+.space.exploracion{background:#1e8449;color:#fff}
+.space.desafio{background:#a93226;color:#fff}
+.space.decision{background:#ca6f1e;color:#fff}
+.space.corner{background:#7d3c98;color:#fff}
+.space.highlight{box-shadow:0 0 0 3px #fff,0 0 18px rgba(255,255,255,.8)}
+.tokens{position:absolute;top:2px;right:2px;display:flex;flex-wrap:wrap;gap:1px}
+.token{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6)}
+.tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(10,10,30,.95);border:1px solid #444;color:#fff;padding:8px 12px;border-radius:8px;font-size:.7em;width:200px;z-index:100;text-align:center;line-height:1.4;pointer-events:none}
+.space:hover .tip{display:block}
+.board-center{grid-row:2/7;grid-column:2/7;background:#0f1b33;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:6px}
+.bc-logo{font-size:2.4em}
+.bc-title{font-size:1.3em;font-weight:bold;color:#667eea;text-align:center}
+.bc-sub{font-size:.65em;color:#666;text-align:center}
+.legend{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:.63em;color:#aaa}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.win-goal{font-size:.6em;color:#555;text-align:center;margin-top:8px;line-height:1.5}
+
+/* SIDEBAR */
+.sidebar{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.player-card{background:#16213e;border-radius:12px;padding:12px;border:2px solid transparent;transition:border-color .3s}
+.player-card.active{border-color:#667eea}
+.pc-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pc-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1em;flex-shrink:0}
+.pc-name{font-weight:bold;font-size:.92em}
+.pc-pos{font-size:.7em;color:#888;margin-top:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.stat{text-align:center}
+.stat-l{font-size:.6em;color:#888}
+.stat-v{font-size:.95em;font-weight:bold}
+.pbar{height:5px;background:#222;border-radius:3px;overflow:hidden;margin-top:4px}
+.pfill{height:100%;border-radius:3px;transition:width .5s}
+.pfill.ef{background:#3498db}
+.pfill.inn{background:#2ecc71}
+.pbar-label{display:flex;justify-content:space-between;font-size:.58em;color:#666;margin-top:3px}
+
+/* ACTION PANEL */
+.action-panel{background:#16213e;border-radius:12px;padding:16px}
+.ap-player{color:#667eea;font-weight:bold;font-size:.95em;margin-bottom:4px}
+.ap-space{color:#888;font-size:.8em;margin-bottom:12px}
+.dice-area{text-align:center;margin-bottom:12px}
+.dice{font-size:3.5em;display:inline-block;transition:transform .1s}
+.dice.rolling{animation:spin .5s ease-out}
+@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.4)}100%{transform:rotate(360deg) scale(1)}}
+.dice-val{color:#667eea;font-size:1em;margin-top:4px;min-height:1.2em}
+.btn{width:100%;padding:11px;border:none;border-radius:10px;font-size:.95em;font-weight:bold;cursor:pointer;transition:all .2s;margin-top:6px}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-roll{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.btn-next{background:linear-gradient(135deg,#1e8449,#2ecc71);color:#fff;display:none}
+.btn-info{background:#16213e;border:1px solid #444;color:#aaa;margin-top:8px;font-size:.78em;padding:6px}
+
+/* LOG */
+.log-box{background:#16213e;border-radius:12px;padding:12px;max-height:130px;overflow-y:auto}
+.log-box h4{color:#666;font-size:.75em;margin-bottom:8px}
+.log-entry{font-size:.73em;padding:4px 0;border-bottom:1px solid #222;color:#bbb}
+.log-entry:last-child{border:none}
+
+/* MODAL */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;align-items:center;justify-content:center}
+#modal.show{display:flex}
+.modal-card{background:#16213e;border-radius:20px;padding:36px;max-width:480px;width:90%;text-align:center;border:2px solid #667eea;max-height:90vh;overflow-y:auto}
+.m-icon{font-size:3.5em;margin-bottom:12px}
+.m-title{font-size:1.4em;font-weight:bold;margin-bottom:12px;color:#667eea}
+.m-desc{color:#bbb;margin-bottom:22px;line-height:1.65;font-size:.9em}
+.m-choices{display:flex;flex-direction:column;gap:10px}
+.btn-choice{padding:12px 18px;border:2px solid;border-radius:10px;background:transparent;color:#fff;font-size:.95em;cursor:pointer;transition:all .2s;width:100%}
+.btn-choice:hover{background:rgba(255,255,255,.1)}
+.btn-choice.blue{border-color:#3498db;color:#3498db}
+.btn-choice.green{border-color:#2ecc71;color:#2ecc71}
+.btn-ok{background:linear-gradient(135deg,#667eea,#764ba2);border:none;padding:12px 36px;border-radius:10px;color:#fff;font-size:.95em;cursor:pointer;font-weight:bold}
+
+/* WIN */
+#win-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;align-items:center;justify-content:center;flex-direction:column}
+#win-screen.show{display:flex}
+.win-wrap{text-align:center;animation:popIn .5s ease-out}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.win-trophy{font-size:5em;margin-bottom:16px}
+.win-ttl{font-size:2.6em;font-weight:bold;background:linear-gradient(135deg,#f1c40f,#e67e22);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.win-pname{font-size:1.4em;color:#fff;margin-bottom:16px}
+.win-stats{color:#aaa;font-size:.9em;line-height:1.7;margin-bottom:24px}
+.btn-again{padding:14px 36px;background:linear-gradient(135deg,#667eea,#764ba2);border:none;border-radius:12px;color:#fff;font-size:1.05em;cursor:pointer;font-weight:bold}
+
+@media(max-width:960px){
+  .g-layout{flex-direction:column}
+  #board{width:100%;height:auto;aspect-ratio:1;max-width:540px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+<div class="setup-card">
+  <h1>🎲 OrgAmbi</h1>
+  <p class="sub">El Juego de la Organización Ambidiestra</p>
+  <div class="concept-box">
+    <strong>¿Qué es la Organización Ambidiestra?</strong><br>
+    Es la capacidad de una empresa de <strong>explotar</strong> sus competencias actuales (eficiencia, optimización) mientras simultáneamente <strong>explora</strong> nuevas oportunidades (innovación, nuevos mercados). El reto: ¡hacer ambas cosas a la vez!
+  </div>
+  <div class="num-selector">
+    <span>Número de equipos:</span>
+    <button class="num-btn" onclick="setNum(2)">2</button>
+    <button class="num-btn active" onclick="setNum(3)">3</button>
+    <button class="num-btn" onclick="setNum(4)">4</button>
+  </div>
+  <div class="player-inputs" id="pi-container"></div>
+  <button class="btn-start" onclick="startGame()">🚀 ¡Comenzar el Juego!</button>
+  <p class="win-cond">Meta: Capital <strong>≥ $400k</strong> + Explotación <strong>≥ 60</strong> + Exploración <strong>≥ 60</strong></p>
+</div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen">
+  <div class="g-header">
+    <div class="g-title">🎲 OrgAmbi</div>
+    <div class="g-round" id="g-round">Ronda 1</div>
+  </div>
+  <div class="g-layout">
+    <div id="board"></div>
+    <div class="sidebar">
+      <div id="player-cards"></div>
+      <div class="action-panel">
+        <div class="ap-player" id="ap-player">Turno de...</div>
+        <div class="ap-space" id="ap-space">Lanza el dado para jugar</div>
+        <div class="dice-area">
+          <div class="dice" id="dice">🎲</div>
+          <div class="dice-val" id="dice-val"></div>
+        </div>
+        <button class="btn btn-roll" id="btn-roll" onclick="rollDice()">🎲 Lanzar Dado</button>
+        <button class="btn btn-next" id="btn-next" onclick="nextTurn()">➡️ Siguiente Equipo</button>
+        <button class="btn btn-info" onclick="showConcept()">📚 Ver concepto ambidiestro</button>
+      </div>
+      <div class="log-box">
+        <h4>📋 Registro de Eventos</h4>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-card">
+    <div class="m-icon" id="m-icon"></div>
+    <div class="m-title" id="m-title"></div>
+    <div class="m-desc" id="m-desc"></div>
+    <div id="m-actions"></div>
+  </div>
+</div>
+
+<!-- WIN -->
+<div id="win-screen">
+  <div class="win-wrap">
+    <div class="win-trophy">🏆</div>
+    <div class="win-ttl">¡VICTORIA!</div>
+    <div class="win-pname" id="win-pname"></div>
+    <div class="win-stats" id="win-stats"></div>
+    <button class="btn-again" onclick="resetGame()">🔄 Jugar de Nuevo</button>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12'];
+const FACES  = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+const SPACES = [
+  {id:0,  name:'INICIO',           type:'start',      icon:'🚀', desc:'Punto de partida. Cada vez que pasas, cobras $50k de ingresos base.'},
+  {id:1,  name:'Optimización',     type:'explotacion',icon:'⚙️', ef:15,money:40,  desc:'+15 Explotación, +$40k — Mejoras eficiencia operacional'},
+  {id:2,  name:'Lab Innovación',   type:'exploracion',icon:'🔬', inn:20,money:-20, desc:'+20 Exploración, -$20k — Inviertes en I+D'},
+  {id:3,  name:'Reducción Costos', type:'explotacion',icon:'📉', ef:10,money:60,  desc:'+10 Explotación, +$60k — Optimización de costos'},
+  {id:4,  name:'Nuevo Mercado',    type:'exploracion',icon:'🌍', inn:25,money:-30, desc:'+25 Exploración, -$30k — Explores mercados emergentes'},
+  {id:5,  name:'Crisis Mercado',   type:'desafio',    icon:'⚠️', desc:'DESAFÍO: Disruption tecnológica. Si Exploración < 30 → -$60k'},
+  {id:6,  name:'UNIDAD SEPARADA',  type:'corner',     icon:'🏢', desc:'Creas una unidad separada. ELIGE: +40 Explotación O +40 Exploración'},
+  {id:7,  name:'Gestión Talento',  type:'explotacion',icon:'👥', ef:12,money:30,  desc:'+12 Explotación, +$30k — Capacitas tu equipo actual'},
+  {id:8,  name:'Startup Adq.',     type:'exploracion',icon:'💡', inn:30,money:-50, desc:'+30 Exploración, -$50k — Adquieres una startup innovadora'},
+  {id:9,  name:'Prototipo Fallido',type:'desafio',    icon:'❌', inn:10,money:-30, desc:'El prototipo falla pero aprendes. +10 Exploración, -$30k'},
+  {id:10, name:'Efic. Digital',    type:'explotacion',icon:'💻', ef:20,money:50,  desc:'+20 Explotación, +$50k — Digitalizas operaciones'},
+  {id:11, name:'Conflicto Interno',type:'desafio',    icon:'🔥', desc:'DESAFÍO: Conflicto Explor./Explot. Si alguna < 30 → -$40k'},
+  {id:12, name:'INTEGRACIÓN',      type:'corner',     icon:'⚖️', desc:'Liderazgo ambidiestro. Si |Explot - Explor| ≤ 30 → +$80k bonus'},
+  {id:13, name:'Lean Manufact.',   type:'explotacion',icon:'🏭', ef:18,money:45,  desc:'+18 Explotación, +$45k — Implementas Lean Manufacturing'},
+  {id:14, name:'Cultura Innov.',   type:'exploracion',icon:'🎨', inn:15,money:-10, desc:'+15 Exploración, -$10k — Fomentas creatividad organizacional'},
+  {id:15, name:'DECISIÓN ESTRAT.', type:'decision',   icon:'🎯', desc:'¡Decisión estratégica! ELIGE: +30 Explotación O +30 Exploración'},
+  {id:16, name:'Inversión I+D',    type:'exploracion',icon:'🔭', inn:35,money:-60, desc:'+35 Exploración, -$60k — Fuerte apuesta por investigación'},
+  {id:17, name:'Six Sigma',        type:'explotacion',icon:'📊', ef:22,money:55,  desc:'+22 Explotación, +$55k — Implementas Six Sigma'},
+  {id:18, name:'CENTRO I+D',       type:'corner',     icon:'🧪', desc:'Inauguran Centro Global de I+D. ¡Roba una Carta de Oportunidad!'},
+  {id:19, name:'Mejora Continua',  type:'explotacion',icon:'🔄', ef:14,money:35,  desc:'+14 Explotación, +$35k — Kaizen implementado'},
+  {id:20, name:'Ecosistema Startup',type:'exploracion',icon:'🌱', inn:22,money:-25, desc:'+22 Exploración, -$25k — Te unes al ecosistema innovador'},
+  {id:21, name:'Regulación',       type:'desafio',    icon:'🏛️', desc:'DESAFÍO: Nueva regulación. -$50k. Si Explotación > 50 → solo -$20k'},
+  {id:22, name:'Automatización',   type:'explotacion',icon:'🤖', ef:25,money:70,  desc:'+25 Explotación, +$70k — Automatizas procesos clave'},
+  {id:23, name:'Alianza Estrat.',  type:'exploracion',icon:'🤝', inn:18,money:20,  desc:'+18 Exploración, +$20k — Alianza con empresa innovadora'},
+];
+
+const GPOS = [
+  {r:7,c:1},{r:7,c:2},{r:7,c:3},{r:7,c:4},{r:7,c:5},{r:7,c:6},{r:7,c:7},
+  {r:6,c:7},{r:5,c:7},{r:4,c:7},{r:3,c:7},{r:2,c:7},{r:1,c:7},
+  {r:1,c:6},{r:1,c:5},{r:1,c:4},{r:1,c:3},{r:1,c:2},{r:1,c:1},
+  {r:2,c:1},{r:3,c:1},{r:4,c:1},{r:5,c:1},{r:6,c:1},
+];
+
+const CARDS = shuffle([
+  {icon:'🚀',title:'Disrupción a tu Favor',   text:'Una tecnología disruptiva juega a tu favor.',                     inn:40,money:0},
+  {icon:'📜',title:'Proceso Patentado',        text:'Tu proceso de eficiencia obtiene una patente exclusiva.',         ef:30, money:60},
+  {icon:'💰',title:'Premio a la Innovación',   text:'Tu empresa gana el premio nacional de innovación empresarial.',   money:100},
+  {icon:'🦄',title:'Venture Capital',          text:'Un fondo de VC invierte en tu división de innovación.',           inn:50,money:-20},
+  {icon:'📈',title:'Benchmarking Exitoso',     text:'Adoptas las mejores prácticas del sector.',                       ef:25, money:40},
+  {icon:'🌐',title:'Expansión Global',         text:'Tu modelo ambidiestro se replica en nuevos mercados.',            ef:15,inn:15,money:80},
+  {icon:'🧬',title:'Colaboración Académica',   text:'Alianza con universidad de prestigio potencia tu I+D.',           inn:35,money:-10},
+  {icon:'🏅',title:'Cultura Alto Desempeño',   text:'Tu equipo logra niveles récord de productividad e innovación.',   ef:20,inn:20,money:50},
+]);
+
+let G = { players:[], cur:0, numP:3, round:1, deck:[], busy:false };
+
+function setNum(n) {
+  G.numP = n;
+  document.querySelectorAll('.num-btn').forEach(b => b.classList.toggle('active', +b.textContent === n));
+  renderInputs();
+}
+
+function renderInputs() {
+  const c = document.getElementById('pi-container');
+  c.innerHTML = '';
+  for (let i = 0; i < G.numP; i++) {
+    const d = document.createElement('div');
+    d.className = 'pi';
+    d.innerHTML = `<label style="color:${COLORS[i]}">Equipo ${i+1}</label>
+      <input id="pn${i}" value="Empresa ${String.fromCharCode(65+i)}" placeholder="Nombre del equipo">`;
+    c.appendChild(d);
+  }
+}
+
+function startGame() {
+  G.players = [];
+  G.deck = shuffle([...CARDS]);
+  G.cur = 0; G.round = 1; G.busy = false;
+  for (let i = 0; i < G.numP; i++) {
+    const nm = (document.getElementById(`pn${i}`)?.value.trim()) || `Empresa ${String.fromCharCode(65+i)}`;
+    G.players.push({name:nm, pos:0, money:200, ef:0, inn:0, color:COLORS[i]});
+  }
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  buildBoard();
+  refreshUI();
+}
+
+function resetGame() {
+  document.getElementById('win-screen').classList.remove('show');
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+}
+
+function buildBoard() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  SPACES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = `space ${s.type}`;
+    el.id = `s${s.id}`;
+    const p = GPOS[s.id];
+    el.style.gridRow  = p.r;
+    el.style.gridColumn = p.c;
+    el.innerHTML = `<div class="space-icon">${s.icon}</div>
+      <div class="space-name">${s.name}</div>
+      <div class="tokens" id="tk${s.id}"></div>
+      <div class="tip">${s.desc}</div>`;
+    b.appendChild(el);
+  });
+  const ctr = document.createElement('div');
+  ctr.className = 'board-center';
+  ctr.style.gridRow = '2/7';
+  ctr.style.gridColumn = '2/7';
+  ctr.innerHTML = `<div class="bc-logo">🏛️</div>
+    <div class="bc-title">OrgAmbi</div>
+    <div class="bc-sub">Organización Ambidiestra</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#2471a3"></div>Explotación</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#1e8449"></div>Exploración</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#a93226"></div>Desafío</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ca6f1e"></div>Decisión</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#7d3c98"></div>Esquina</div>
+    </div>
+    <div class="win-goal">META:<br>💰 $400k + ⚙️ ≥60 + 🔬 ≥60</div>`;
+  b.appendChild(ctr);
+  placeTokens();
+}
+
+function placeTokens() {
+  document.querySelectorAll('.tokens').forEach(el => el.innerHTML = '');
+  G.players.forEach(p => {
+    const tk = document.getElementById(`tk${p.pos}`);
+    if (!tk) return;
+    const d = document.createElement('div');
+    d.className = 'token';
+    d.style.background = p.color;
+    d.title = p.name;
+    tk.appendChild(d);
+  });
+}
+
+function refreshUI() {
+  const p = G.players[G.cur];
+  document.getElementById('g-round').textContent = `Ronda ${G.round}`;
+  document.getElementById('ap-player').textContent = `Turno de: ${p.name}`;
+  document.getElementById('ap-space').textContent  = `📍 ${SPACES[p.pos].name}`;
+  document.querySelectorAll('.space').forEach(el => el.classList.remove('highlight'));
+  document.getElementById(`s${p.pos}`)?.classList.add('highlight');
+  renderCards();
+  placeTokens();
+}
+
+function renderCards() {
+  const c = document.getElementById('player-cards');
+  c.innerHTML = '';
+  G.players.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = `player-card${i===G.cur?' active':''}`;
+    const ep = Math.min(100, p.ef);
+    const ip = Math.min(100, p.inn);
+    d.innerHTML = `
+      <div class="pc-header">
+        <div class="pc-avatar" style="background:${p.color}22;border:2px solid ${p.color};color:${p.color}">${String.fromCharCode(65+i)}</div>
+        <div>
+          <div class="pc-name" style="color:${p.color}">${p.name}</div>
+          <div class="pc-pos">📍 ${SPACES[p.pos].name}</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">💰 Capital</div><div class="stat-v" style="color:#f1c40f">$${p.money}k</div></div>
+        <div class="stat"><div class="stat-l">⚙️ Explot.</div><div class="stat-v" style="color:#3498db">${p.ef}</div></div>
+        <div class="stat"><div class="stat-l">🔬 Explor.</div><div class="stat-v" style="color:#2ecc71">${p.inn}</div></div>
+      </div>
+      <div class="pbar"><div class="pfill ef" style="width:${ep}%"></div></div>
+      <div class="pbar-label"><span>⚙️ Explotación</span><span>${p.ef}/100</span></div>
+      <div class="pbar" style="margin-top:3px"><div class="pfill inn" style="width:${ip}%"></div></div>
+      <div class="pbar-label"><span>🔬 Exploración</span><span>${p.inn}/100</span></div>`;
+    c.appendChild(d);
+  });
+}
+
+function rollDice() {
+  if (G.busy) return;
+  G.busy = true;
+  const btn = document.getElementById('btn-roll');
+  const dEl = document.getElementById('dice');
+  btn.disabled = true;
+  dEl.classList.add('rolling');
+  let n = 0;
+  const iv = setInterval(() => {
+    dEl.textContent = FACES[Math.floor(Math.random()*6)];
+    if (++n >= 12) {
+      clearInterval(iv);
+      dEl.classList.remove('rolling');
+      const v = Math.floor(Math.random()*6)+1;
+      dEl.textContent = FACES[v-1];
+      document.getElementById('dice-val').textContent = `¡Sacaste un ${v}!`;
+      movePlayer(v);
+    }
+  }, 70);
+}
+
+function movePlayer(steps) {
+  const p = G.players[G.cur];
+  const newPos = (p.pos + steps) % 24;
+  if (p.pos + steps >= 24) {
+    p.money += 50;
+    log(`${p.name} pasa por INICIO y cobra $50k`);
+  }
+  p.pos = newPos;
+  refreshUI();
+  setTimeout(() => applyEffect(p, SPACES[newPos]), 400);
+}
+
+function applyEffect(p, s) {
+  if (s.type === 'start') {
+    p.money += 50;
+    log(`${p.name} aterriza en INICIO. +$50k extra`);
+    modal('🚀','INICIO','¡Aterrizas en el punto de partida! Recibes $50k adicionales de ingresos.',[{t:'Continuar',cls:'btn-ok',fn:endTurn}]);
+  } else if (s.type === 'explotacion') {
+    p.ef    += s.ef    || 0;
+    p.money += s.money || 0;
+    log(`${p.name} → ${s.name}: +${s.ef} Explot., ${fmt(s.money)}`);
+    modal('⚙️', s.name, `<strong style="color:#3498db">Explotación</strong><br><br>${s.desc}`, [{t:'Continuar',cls:'btn-ok',fn:endTurn}]);
+  } else if (s.type === 'exploracion') {
+    p.inn   += s.inn   || 0;
+    p.money += s.money || 0;
+    log(`${p.name} → ${s.name}: +${s.inn} Explor., ${fmt(s.money)}`);
+    modal('🔬', s.name, `<strong style="color:#2ecc71">Exploración</strong><br><br>${s.desc}`, [{t:'Continuar',cls:'btn-ok',fn:endTurn}]);
+  } else if (s.type === 'desafio') {
+    applyDesafio(p, s);
+  } else if (s.type === 'decision') {
+    modal(s.icon, s.name,
+      `<strong style="color:#f39c12">Decisión Estratégica</strong><br><br>Como líder, debes decidir dónde enfocar los recursos de tu empresa este trimestre. Ambas opciones son válidas, pero ¿cuál necesitas más ahora?`,
+      [{t:'⚙️ Explotación +30',cls:'btn-choice blue',fn:()=>{p.ef+=30;log(`${p.name} eligió Explotación: +30`);endTurn()}},
+       {t:'🔬 Exploración +30', cls:'btn-choice green',fn:()=>{p.inn+=30;log(`${p.name} eligió Exploración: +30`);endTurn()}}]);
+  } else if (s.type === 'corner') {
+    applyCorner(p, s);
+  }
+}
+
+function applyDesafio(p, s) {
+  let result = '';
+  if (s.id === 5) {
+    if (p.inn < 30) { p.money -= 60; result = `❌ Sin capacidad de adaptación. -$60k`; }
+    else result = `✅ Tu exploración (${p.inn}) te permitió adaptarte. Sin pérdida.`;
+  } else if (s.id === 9) {
+    p.inn += 10; p.money -= 30;
+    result = `📚 Prototipo fallido pero valiosa lección. +10 Exploración, -$30k`;
+  } else if (s.id === 11) {
+    if (p.ef < 30 || p.inn < 30) { p.money -= 40; result = `❌ Desbalance organizacional. Conflicto interno. -$40k`; }
+    else result = `✅ Ambidestreza equilibrada evitó el conflicto. Sin penalización.`;
+  } else if (s.id === 21) {
+    const loss = p.ef > 50 ? 20 : 50;
+    p.money -= loss;
+    result = p.ef > 50 ? `✅ Procesos robustos mitigan regulación. -$${loss}k` : `❌ Operaciones poco estructuradas. -$${loss}k`;
+  }
+  log(`${p.name} DESAFÍO → ${result}`);
+  modal(s.icon, `DESAFÍO: ${s.name}`,
+    `${s.desc}<br><br><strong>Resultado:</strong> ${result}`,
+    [{t:'Entendido',cls:'btn-ok',fn:endTurn}]);
+}
+
+function applyCorner(p, s) {
+  if (s.id === 6) {
+    modal(s.icon, s.name,
+      `${s.desc}<br><br>La <strong>organización ambidiestra</strong> usa unidades separadas para que la innovación no sea ahogada por las operaciones del día a día.`,
+      [{t:'⚙️ Unidad de Explotación (+40)',cls:'btn-choice blue',fn:()=>{p.ef+=40;log(`${p.name} crea unidad Explotación: +40`);endTurn()}},
+       {t:'🔬 Unidad de Exploración (+40)',cls:'btn-choice green',fn:()=>{p.inn+=40;log(`${p.name} crea unidad Exploración: +40`);endTurn()}}]);
+  } else if (s.id === 12) {
+    const diff = Math.abs(p.ef - p.inn);
+    let bonus = 0, res = '';
+    if (diff <= 30) { bonus = 80; p.money += 80; res = `✅ ¡Ambidestreza balanceada! (dif: ${diff}). +$80k`; }
+    else res = `❌ Gran desequilibrio entre dimensiones (dif: ${diff}). Sin bonus.`;
+    log(`${p.name} INTEGRACIÓN → ${res}`);
+    modal(s.icon,'INTEGRACIÓN AMBIDIESTRA',
+      `${s.desc}<br><br><strong>Resultado:</strong> ${res}`,
+      [{t:'Continuar',cls:'btn-ok',fn:endTurn}]);
+  } else if (s.id === 18) {
+    if (!G.deck.length) G.deck = shuffle([...CARDS]);
+    const card = G.deck.pop();
+    p.ef    += card.ef    || 0;
+    p.inn   += card.inn   || 0;
+    p.money += card.money || 0;
+    const efx = [];
+    if (card.ef)    efx.push(`+${card.ef} Explotación`);
+    if (card.inn)   efx.push(`+${card.inn} Exploración`);
+    if (card.money) efx.push(fmt(card.money));
+    log(`${p.name} carta: ${card.title} → ${efx.join(', ')}`);
+    modal(card.icon,`Carta: ${card.title}`,
+      `${card.text}<br><br><strong>${efx.join(' &nbsp;|&nbsp; ')}</strong>`,
+      [{t:'¡Excelente!',cls:'btn-ok',fn:endTurn}]);
+  }
+}
+
+function endTurn() {
+  closeModal();
+  refreshUI();
+  const p = G.players[G.cur];
+  if (p.money >= 400 && p.ef >= 60 && p.inn >= 60) { showWin(p); return; }
+  document.getElementById('btn-roll').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function nextTurn() {
+  G.cur = (G.cur + 1) % G.players.length;
+  if (G.cur === 0) G.round++;
+  document.getElementById('btn-roll').disabled = false;
+  document.getElementById('btn-roll').style.display = 'block';
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('dice-val').textContent = '';
+  document.getElementById('dice').textContent = '🎲';
+  G.busy = false;
+  refreshUI();
+}
+
+function showWin(p) {
+  document.getElementById('win-pname').textContent = p.name;
+  document.getElementById('win-stats').innerHTML =
+    `💰 Capital: $${p.money}k &nbsp;|&nbsp; ⚙️ Explotación: ${p.ef} &nbsp;|&nbsp; 🔬 Exploración: ${p.inn}<br><br>
+    <em>Ha demostrado que una organización puede<br><strong>optimizar lo actual mientras innova para el futuro</strong>.</em>`;
+  document.getElementById('win-screen').classList.add('show');
+}
+
+function modal(icon, title, desc, actions) {
+  document.getElementById('m-icon').textContent = icon;
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-desc').innerHTML = desc;
+  const ac = document.getElementById('m-actions');
+  ac.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'm-choices';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = a.cls;
+    b.textContent = a.t;
+    b.onclick = a.fn;
+    wrap.appendChild(b);
+  });
+  ac.appendChild(wrap);
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function showConcept() {
+  modal('🏛️','Organización Ambidiestra',
+    `<strong>Explotación</strong> 🔵: Optimizar lo que ya funciona — eficiencia, procesos, calidad, costos.<br><br>
+    <strong>Exploración</strong> 🟢: Buscar lo nuevo — innovación, nuevos mercados, I+D, experimentos.<br><br>
+    <strong>El reto ambidiestro</strong>: La empresa necesita AMBAS. Solo explotar → muere al largo plazo. Solo explorar → quiebra por ineficiencia. El líder ambidiestro integra las dos lógicas.<br><br>
+    <em>Ej: Amazon opera AWS con alta eficiencia (explotación) y lanza constantemente nuevos productos (exploración).</em>`,
+    [{t:'Cerrar',cls:'btn-ok',fn:closeModal}]);
+}
+
+function log(msg) {
+  const l = document.getElementById('log');
+  const e = document.createElement('div');
+  e.className = 'log-entry';
+  e.textContent = msg;
+  l.insertBefore(e, l.firstChild);
+  while (l.children.length > 25) l.removeChild(l.lastChild);
+}
+
+function shuffle(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function fmt(n) { return (n >= 0 ? '+' : '') + '$' + n + 'k'; }
+
+renderInputs();
+</script>
+</body>
+</html>
