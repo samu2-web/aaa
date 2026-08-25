@@ -1,0 +1,30 @@
+{
+  "code": "US",
+  "name": "United States",
+  "locales": [
+    "en-US",
+    "es-US"
+  ],
+  "currency": "USD",
+  "timezone": "America/New_York",
+  "tax": {
+    "mode": "exclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "SALES",
+        "name": "Sales tax",
+        "ppm": 88750,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "us",
+  "invoicing": "sequential",
+  "phoneCode": "+1"
+}

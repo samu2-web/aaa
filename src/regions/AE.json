@@ -1,0 +1,30 @@
+{
+  "code": "AE",
+  "name": "United Arab Emirates",
+  "locales": [
+    "ar-AE",
+    "en"
+  ],
+  "currency": "AED",
+  "timezone": "Asia/Dubai",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "VAT",
+        "name": "VAT",
+        "ppm": 50000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 6,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "sequential",
+  "phoneCode": "+971"
+}

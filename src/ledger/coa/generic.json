@@ -1,0 +1,211 @@
+{
+  "id": "generic",
+  "name": "Generic IFRS-style chart",
+  "standard": "IFRS",
+  "accounts": {
+    "CASH": {
+      "code": "1000",
+      "name": "Cash on hand"
+    },
+    "BANK": {
+      "code": "1010",
+      "name": "Bank current account"
+    },
+    "PSP_CLEARING": {
+      "code": "1020",
+      "name": "Payment processor clearing"
+    },
+    "ACCOUNTS_RECEIVABLE": {
+      "code": "1100",
+      "name": "Trade receivables"
+    },
+    "INVENTORY": {
+      "code": "1200",
+      "name": "Inventory"
+    },
+    "SUPPLIES": {
+      "code": "1210",
+      "name": "Consumables"
+    },
+    "PREPAID": {
+      "code": "1300",
+      "name": "Prepaid expenses"
+    },
+    "TAX_RECEIVABLE": {
+      "code": "1350",
+      "name": "Sales tax receivable"
+    },
+    "LAND": {
+      "code": "1500",
+      "name": "Land"
+    },
+    "BUILDINGS": {
+      "code": "1510",
+      "name": "Buildings"
+    },
+    "COURT_SURFACE": {
+      "code": "1520",
+      "name": "Court surface"
+    },
+    "COURT_STRUCTURE": {
+      "code": "1530",
+      "name": "Court structure and enclosure"
+    },
+    "LIGHTING": {
+      "code": "1540",
+      "name": "Lighting"
+    },
+    "SPORTS_EQUIPMENT": {
+      "code": "1550",
+      "name": "Sports equipment"
+    },
+    "IT_EQUIPMENT": {
+      "code": "1560",
+      "name": "IT and POS equipment"
+    },
+    "ACCUM_DEPRECIATION": {
+      "code": "1590",
+      "name": "Accumulated depreciation"
+    },
+    "ACCOUNTS_PAYABLE": {
+      "code": "2000",
+      "name": "Trade payables"
+    },
+    "CUSTOMER_ADVANCES": {
+      "code": "2010",
+      "name": "Customer advances"
+    },
+    "UNEARNED_PACKAGES": {
+      "code": "2020",
+      "name": "Unearned package revenue"
+    },
+    "UNEARNED_MEMBERSHIPS": {
+      "code": "2030",
+      "name": "Unearned membership revenue"
+    },
+    "WAGES_PAYABLE": {
+      "code": "2100",
+      "name": "Wages payable"
+    },
+    "PAYROLL_TAX_PAYABLE": {
+      "code": "2110",
+      "name": "Payroll taxes payable"
+    },
+    "TAX_PAYABLE": {
+      "code": "2200",
+      "name": "Sales tax payable"
+    },
+    "OTHER_TAX_PAYABLE": {
+      "code": "2210",
+      "name": "Other taxes payable"
+    },
+    "LOANS_CURRENT": {
+      "code": "2300",
+      "name": "Borrowings, current"
+    },
+    "LOANS_NONCURRENT": {
+      "code": "2400",
+      "name": "Borrowings, non-current"
+    },
+    "CAPITAL": {
+      "code": "3000",
+      "name": "Share capital"
+    },
+    "RETAINED_EARNINGS": {
+      "code": "3100",
+      "name": "Retained earnings"
+    },
+    "OWNER_DRAWINGS": {
+      "code": "3200",
+      "name": "Owner drawings"
+    },
+    "RENTAL_REVENUE": {
+      "code": "4000",
+      "name": "Court rental revenue"
+    },
+    "MEMBERSHIP_REVENUE": {
+      "code": "4010",
+      "name": "Membership revenue"
+    },
+    "SCHOOL_REVENUE": {
+      "code": "4020",
+      "name": "Academy revenue"
+    },
+    "TOURNAMENT_REVENUE": {
+      "code": "4030",
+      "name": "Tournament revenue"
+    },
+    "SHOP_REVENUE": {
+      "code": "4040",
+      "name": "Shop and bar revenue"
+    },
+    "EQUIPMENT_RENTAL_REVENUE": {
+      "code": "4050",
+      "name": "Equipment rental revenue"
+    },
+    "NOSHOW_REVENUE": {
+      "code": "4060",
+      "name": "No-show fees"
+    },
+    "BREAKAGE_REVENUE": {
+      "code": "4070",
+      "name": "Breakage revenue"
+    },
+    "COGS": {
+      "code": "5000",
+      "name": "Cost of goods sold"
+    },
+    "WAGES_EXPENSE": {
+      "code": "6000",
+      "name": "Wages and salaries"
+    },
+    "PAYROLL_TAX_EXPENSE": {
+      "code": "6010",
+      "name": "Payroll taxes"
+    },
+    "UTILITIES": {
+      "code": "6100",
+      "name": "Utilities"
+    },
+    "MAINTENANCE": {
+      "code": "6110",
+      "name": "Maintenance and repairs"
+    },
+    "RENT_EXPENSE": {
+      "code": "6120",
+      "name": "Rent"
+    },
+    "INSURANCE": {
+      "code": "6130",
+      "name": "Insurance"
+    },
+    "PSP_FEES": {
+      "code": "6140",
+      "name": "Payment processing fees"
+    },
+    "MARKETING": {
+      "code": "6150",
+      "name": "Marketing"
+    },
+    "PROFESSIONAL_FEES": {
+      "code": "6160",
+      "name": "Professional fees"
+    },
+    "DEPRECIATION_EXPENSE": {
+      "code": "6200",
+      "name": "Depreciation"
+    },
+    "INTEREST_EXPENSE": {
+      "code": "6300",
+      "name": "Interest expense"
+    },
+    "TAX_EXPENSE": {
+      "code": "6400",
+      "name": "Taxes and duties"
+    },
+    "CASH_OVER_SHORT": {
+      "code": "6900",
+      "name": "Cash over and short"
+    }
+  }
+}

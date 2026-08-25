@@ -1,0 +1,29 @@
+{
+  "code": "AU",
+  "name": "Australia",
+  "locales": [
+    "en-AU"
+  ],
+  "currency": "AUD",
+  "timezone": "Australia/Sydney",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "GST",
+        "name": "GST",
+        "ppm": 100000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 7,
+  "weekStart": 1,
+  "cashRoundingStep": 5,
+  "coa": "generic",
+  "invoicing": "sequential",
+  "phoneCode": "+61"
+}

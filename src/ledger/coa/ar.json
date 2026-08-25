@@ -1,0 +1,211 @@
+{
+  "id": "ar",
+  "name": "Plan de cuentas Argentina",
+  "standard": "RT / normas contables argentinas",
+  "accounts": {
+    "CASH": {
+      "code": "1.1.1",
+      "name": "Caja"
+    },
+    "BANK": {
+      "code": "1.1.2",
+      "name": "Bancos"
+    },
+    "PSP_CLEARING": {
+      "code": "1.1.3",
+      "name": "Cobros electronicos a acreditar"
+    },
+    "ACCOUNTS_RECEIVABLE": {
+      "code": "1.1.4",
+      "name": "Deudores por servicios"
+    },
+    "INVENTORY": {
+      "code": "1.1.5",
+      "name": "Mercaderias"
+    },
+    "SUPPLIES": {
+      "code": "1.1.6",
+      "name": "Insumos"
+    },
+    "PREPAID": {
+      "code": "1.1.8",
+      "name": "Gastos pagados por adelantado"
+    },
+    "TAX_RECEIVABLE": {
+      "code": "1.1.7",
+      "name": "IVA credito fiscal"
+    },
+    "LAND": {
+      "code": "1.2.1",
+      "name": "Terrenos"
+    },
+    "BUILDINGS": {
+      "code": "1.2.2",
+      "name": "Edificios y obra civil"
+    },
+    "COURT_SURFACE": {
+      "code": "1.2.3",
+      "name": "Canchas - superficie"
+    },
+    "COURT_STRUCTURE": {
+      "code": "1.2.4",
+      "name": "Canchas - estructura y cerramiento"
+    },
+    "LIGHTING": {
+      "code": "1.2.5",
+      "name": "Iluminacion"
+    },
+    "SPORTS_EQUIPMENT": {
+      "code": "1.2.6",
+      "name": "Equipamiento deportivo"
+    },
+    "IT_EQUIPMENT": {
+      "code": "1.2.7",
+      "name": "Mobiliario e informatica"
+    },
+    "ACCUM_DEPRECIATION": {
+      "code": "1.2.9",
+      "name": "Depreciacion acumulada"
+    },
+    "ACCOUNTS_PAYABLE": {
+      "code": "2.1.1",
+      "name": "Proveedores"
+    },
+    "CUSTOMER_ADVANCES": {
+      "code": "2.1.2",
+      "name": "Anticipos de clientes"
+    },
+    "UNEARNED_PACKAGES": {
+      "code": "2.1.3",
+      "name": "Packs de horas no consumidos"
+    },
+    "UNEARNED_MEMBERSHIPS": {
+      "code": "2.1.4",
+      "name": "Membresias cobradas por adelantado"
+    },
+    "WAGES_PAYABLE": {
+      "code": "2.1.5",
+      "name": "Sueldos a pagar"
+    },
+    "PAYROLL_TAX_PAYABLE": {
+      "code": "2.1.6",
+      "name": "Cargas sociales a pagar"
+    },
+    "TAX_PAYABLE": {
+      "code": "2.1.7",
+      "name": "IVA debito fiscal"
+    },
+    "OTHER_TAX_PAYABLE": {
+      "code": "2.1.8",
+      "name": "Impuestos a pagar"
+    },
+    "LOANS_CURRENT": {
+      "code": "2.1.9",
+      "name": "Prestamos - porcion corriente"
+    },
+    "LOANS_NONCURRENT": {
+      "code": "2.2.1",
+      "name": "Prestamos bancarios largo plazo"
+    },
+    "CAPITAL": {
+      "code": "3.1.1",
+      "name": "Capital"
+    },
+    "RETAINED_EARNINGS": {
+      "code": "3.1.3",
+      "name": "Resultados acumulados"
+    },
+    "OWNER_DRAWINGS": {
+      "code": "3.1.5",
+      "name": "Retiros de los socios"
+    },
+    "RENTAL_REVENUE": {
+      "code": "4.1.1",
+      "name": "Alquiler de canchas"
+    },
+    "MEMBERSHIP_REVENUE": {
+      "code": "4.1.2",
+      "name": "Membresias y abonos"
+    },
+    "SCHOOL_REVENUE": {
+      "code": "4.1.3",
+      "name": "Escuela y clases"
+    },
+    "TOURNAMENT_REVENUE": {
+      "code": "4.1.4",
+      "name": "Torneos e inscripciones"
+    },
+    "SHOP_REVENUE": {
+      "code": "4.1.5",
+      "name": "Kiosco y bar"
+    },
+    "EQUIPMENT_RENTAL_REVENUE": {
+      "code": "4.1.6",
+      "name": "Alquiler de equipamiento"
+    },
+    "NOSHOW_REVENUE": {
+      "code": "4.1.8",
+      "name": "Penalidades por no-show"
+    },
+    "BREAKAGE_REVENUE": {
+      "code": "4.1.9",
+      "name": "Ingresos por caducidad"
+    },
+    "COGS": {
+      "code": "5.1.1",
+      "name": "Costo de mercaderia vendida"
+    },
+    "WAGES_EXPENSE": {
+      "code": "5.2.1",
+      "name": "Sueldos y jornales"
+    },
+    "PAYROLL_TAX_EXPENSE": {
+      "code": "5.2.2",
+      "name": "Cargas sociales"
+    },
+    "UTILITIES": {
+      "code": "5.3.1",
+      "name": "Energia y servicios"
+    },
+    "MAINTENANCE": {
+      "code": "5.4.1",
+      "name": "Mantenimiento de canchas"
+    },
+    "RENT_EXPENSE": {
+      "code": "5.5.1",
+      "name": "Alquiler del predio"
+    },
+    "INSURANCE": {
+      "code": "5.5.2",
+      "name": "Seguros"
+    },
+    "PSP_FEES": {
+      "code": "5.5.3",
+      "name": "Comisiones de medios de pago"
+    },
+    "MARKETING": {
+      "code": "5.5.4",
+      "name": "Marketing y publicidad"
+    },
+    "PROFESSIONAL_FEES": {
+      "code": "5.5.5",
+      "name": "Honorarios profesionales"
+    },
+    "DEPRECIATION_EXPENSE": {
+      "code": "5.6.1",
+      "name": "Depreciacion del ejercicio"
+    },
+    "INTEREST_EXPENSE": {
+      "code": "5.7.1",
+      "name": "Intereses y gastos bancarios"
+    },
+    "TAX_EXPENSE": {
+      "code": "5.8.1",
+      "name": "Impuestos y tasas"
+    },
+    "CASH_OVER_SHORT": {
+      "code": "5.9.1",
+      "name": "Sobrantes y faltantes de caja"
+    }
+  }
+}

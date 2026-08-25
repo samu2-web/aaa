@@ -1,0 +1,210 @@
+{
+  "booking.deposit_paid": {
+    "memo": "Sena cobrada: todavia es deuda con el cliente, no ingreso",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account",  "amount": "amount" },
+      { "side": "credit", "account": "CUSTOMER_ADVANCES", "amount": "amount" }
+    ]
+  },
+  "booking.paid_in_full": {
+    "memo": "Reserva cobrada por adelantado",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account",  "amount": "amount" },
+      { "side": "credit", "account": "CUSTOMER_ADVANCES", "amount": "amount" }
+    ]
+  },
+  "booking.consumed": {
+    "memo": "Turno jugado: recien aqui se devenga el ingreso",
+    "legs": [
+      { "side": "debit",  "account": "CUSTOMER_ADVANCES",   "amount": "advance" },
+      { "side": "debit",  "account": "ACCOUNTS_RECEIVABLE", "amount": "on_account" },
+      { "side": "credit", "account": "RENTAL_REVENUE",      "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",         "amount": "tax" }
+    ]
+  },
+  "booking.no_show": {
+    "memo": "No se presento: la sena se convierte en penalidad",
+    "legs": [
+      { "side": "debit",  "account": "CUSTOMER_ADVANCES", "amount": "advance" },
+      { "side": "credit", "account": "NOSHOW_REVENUE",    "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",       "amount": "tax" }
+    ]
+  },
+  "booking.refunded": {
+    "memo": "Cancelacion con reintegro",
+    "legs": [
+      { "side": "debit",  "account": "CUSTOMER_ADVANCES", "amount": "amount" },
+      { "side": "credit", "account": "@payment_account",  "amount": "amount" }
+    ]
+  },
+  "receivable.collected": {
+    "memo": "Cobro de cuenta corriente",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account",     "amount": "amount" },
+      { "side": "credit", "account": "ACCOUNTS_RECEIVABLE",  "amount": "amount" }
+    ]
+  },
+  "package.sold": {
+    "memo": "Pack de horas vendido: ingreso diferido",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account",   "amount": "amount" },
+      { "side": "credit", "account": "UNEARNED_PACKAGES",  "amount": "amount" }
+    ]
+  },
+  "package.consumed": {
+    "memo": "Hora consumida del pack",
+    "legs": [
+      { "side": "debit",  "account": "UNEARNED_PACKAGES", "amount": "gross" },
+      { "side": "credit", "account": "RENTAL_REVENUE",    "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",       "amount": "tax" }
+    ]
+  },
+  "package.expired": {
+    "memo": "Pack vencido sin usar",
+    "legs": [
+      { "side": "debit",  "account": "UNEARNED_PACKAGES", "amount": "gross" },
+      { "side": "credit", "account": "BREAKAGE_REVENUE",  "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",       "amount": "tax" }
+    ]
+  },
+  "membership.charged": {
+    "memo": "Membresia cobrada por adelantado",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account",       "amount": "amount" },
+      { "side": "credit", "account": "UNEARNED_MEMBERSHIPS",   "amount": "amount" }
+    ]
+  },
+  "membership.accrued": {
+    "memo": "Devengamiento mensual de membresia",
+    "legs": [
+      { "side": "debit",  "account": "UNEARNED_MEMBERSHIPS", "amount": "gross" },
+      { "side": "credit", "account": "MEMBERSHIP_REVENUE",   "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",          "amount": "tax" }
+    ]
+  },
+  "shop.sale": {
+    "memo": "Venta de kiosco",
+    "legs": [
+      { "side": "debit",  "account": "@payment_account", "amount": "gross" },
+      { "side": "credit", "account": "SHOP_REVENUE",     "amount": "net" },
+      { "side": "credit", "account": "TAX_PAYABLE",      "amount": "tax" },
+      { "side": "debit",  "account": "COGS",             "amount": "cost" },
+      { "side": "credit", "account": "INVENTORY",        "amount": "cost" }
+    ]
+  },
+  "supplier.invoice": {
+    "memo": "Factura de proveedor",
+    "legs": [
+      { "side": "debit",  "account": "@expense_account",   "amount": "net" },
+      { "side": "debit",  "account": "TAX_RECEIVABLE",     "amount": "tax" },
+      { "side": "credit", "account": "ACCOUNTS_PAYABLE",   "amount": "gross" }
+    ]
+  },
+  "supplier.paid": {
+    "memo": "Pago a proveedor",
+    "legs": [
+      { "side": "debit",  "account": "ACCOUNTS_PAYABLE", "amount": "amount" },
+      { "side": "credit", "account": "@payment_account",  "amount": "amount" }
+    ]
+  },
+  "payroll.accrued": {
+    "memo": "Liquidacion de sueldos",
+    "legs": [
+      { "side": "debit",  "account": "WAGES_EXPENSE",        "amount": "wages" },
+      { "side": "debit",  "account": "PAYROLL_TAX_EXPENSE",  "amount": "employer_tax" },
+      { "side": "credit", "account": "WAGES_PAYABLE",        "amount": "net_pay" },
+      { "side": "credit", "account": "PAYROLL_TAX_PAYABLE",  "amount": "tax_payable" }
+    ]
+  },
+  "payroll.paid": {
+    "memo": "Pago de sueldos",
+    "legs": [
+      { "side": "debit",  "account": "WAGES_PAYABLE",   "amount": "amount" },
+      { "side": "credit", "account": "@payment_account", "amount": "amount" }
+    ]
+  },
+  "asset.acquired": {
+    "memo": "Alta de activo fijo",
+    "legs": [
+      { "side": "debit",  "account": "@asset_account",  "amount": "net" },
+      { "side": "debit",  "account": "TAX_RECEIVABLE",  "amount": "tax" },
+      { "side": "credit", "account": "@payment_account", "amount": "gross" }
+    ]
+  },
+  "asset.depreciated": {
+    "memo": "Depreciacion del periodo",
+    "legs": [
+      { "side": "debit",  "account": "DEPRECIATION_EXPENSE", "amount": "amount" },
+      { "side": "credit", "account": "ACCUM_DEPRECIATION",   "amount": "amount" }
+    ]
+  },
+  "loan.drawn": {
+    "memo": "Toma de prestamo",
+    "legs": [
+      { "side": "debit",  "account": "BANK",             "amount": "amount" },
+      { "side": "credit", "account": "LOANS_NONCURRENT", "amount": "amount" }
+    ]
+  },
+  "loan.installment": {
+    "memo": "Cuota de prestamo: capital e interes separados",
+    "legs": [
+      { "side": "debit",  "account": "LOANS_NONCURRENT", "amount": "principal" },
+      { "side": "debit",  "account": "INTEREST_EXPENSE", "amount": "interest" },
+      { "side": "credit", "account": "BANK",             "amount": "amount" }
+    ]
+  },
+  "psp.fee": {
+    "memo": "Comision de la pasarela de pago",
+    "legs": [
+      { "side": "debit",  "account": "PSP_FEES",     "amount": "net" },
+      { "side": "debit",  "account": "TAX_RECEIVABLE","amount": "tax" },
+      { "side": "credit", "account": "PSP_CLEARING", "amount": "gross" }
+    ]
+  },
+  "psp.settled": {
+    "memo": "Acreditacion de cobros electronicos",
+    "legs": [
+      { "side": "debit",  "account": "BANK",         "amount": "amount" },
+      { "side": "credit", "account": "PSP_CLEARING", "amount": "amount" }
+    ]
+  },
+  "owner.contribution": {
+    "memo": "Aporte del dueno",
+    "legs": [
+      { "side": "debit",  "account": "BANK",    "amount": "amount" },
+      { "side": "credit", "account": "CAPITAL", "amount": "amount" }
+    ]
+  },
+  "owner.drawing": {
+    "memo": "Retiro del dueno",
+    "legs": [
+      { "side": "debit",  "account": "OWNER_DRAWINGS", "amount": "amount" },
+      { "side": "credit", "account": "@payment_account", "amount": "amount" }
+    ]
+  },
+  "utility.invoice": {
+    "memo": "Servicios del periodo",
+    "legs": [
+      { "side": "debit",  "account": "UTILITIES",        "amount": "net" },
+      { "side": "debit",  "account": "TAX_RECEIVABLE",   "amount": "tax" },
+      { "side": "credit", "account": "ACCOUNTS_PAYABLE", "amount": "gross" }
+    ]
+  },
+  "maintenance.invoice": {
+    "memo": "Mantenimiento de canchas",
+    "legs": [
+      { "side": "debit",  "account": "MAINTENANCE",      "amount": "net" },
+      { "side": "debit",  "account": "TAX_RECEIVABLE",   "amount": "tax" },
+      { "side": "credit", "account": "ACCOUNTS_PAYABLE", "amount": "gross" }
+    ]
+  },
+  "cash.count_difference": {
+    "memo": "Diferencia de arqueo de caja",
+    "legs": [
+      { "side": "debit",  "account": "CASH_OVER_SHORT", "amount": "shortage" },
+      { "side": "debit",  "account": "CASH",            "amount": "overage" },
+      { "side": "credit", "account": "CASH",            "amount": "shortage" },
+      { "side": "credit", "account": "CASH_OVER_SHORT", "amount": "overage" }
+    ]
+  }
+}

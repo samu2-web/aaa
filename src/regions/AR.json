@@ -1,0 +1,30 @@
+{
+  "code": "AR",
+  "name": "Argentina",
+  "locales": [
+    "es-AR",
+    "en"
+  ],
+  "currency": "ARS",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "IVA",
+        "name": "IVA",
+        "ppm": 210000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 1,
+  "cashRoundingStep": 0,
+  "coa": "ar",
+  "invoicing": "ar-arca",
+  "phoneCode": "+54"
+}

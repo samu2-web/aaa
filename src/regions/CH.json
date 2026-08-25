@@ -1,0 +1,31 @@
+{
+  "code": "CH",
+  "name": "Schweiz",
+  "locales": [
+    "de-CH",
+    "fr-CH",
+    "en"
+  ],
+  "currency": "CHF",
+  "timezone": "Europe/Zurich",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-even",
+    "rates": [
+      {
+        "code": "MWST",
+        "name": "Mehrwertsteuer",
+        "ppm": 81000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 1,
+  "cashRoundingStep": 5,
+  "coa": "generic",
+  "invoicing": "sequential",
+  "phoneCode": "+41"
+}

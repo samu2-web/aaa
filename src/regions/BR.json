@@ -1,0 +1,30 @@
+{
+  "code": "BR",
+  "name": "Brasil",
+  "locales": [
+    "pt-BR",
+    "en"
+  ],
+  "currency": "BRL",
+  "timezone": "America/Sao_Paulo",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "ISS",
+        "name": "ISS",
+        "ppm": 50000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "br-nfse",
+  "phoneCode": "+55"
+}

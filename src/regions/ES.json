@@ -1,0 +1,30 @@
+{
+  "code": "ES",
+  "name": "Espana",
+  "locales": [
+    "es-ES",
+    "en"
+  ],
+  "currency": "EUR",
+  "timezone": "Europe/Madrid",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "IVA",
+        "name": "IVA",
+        "ppm": 210000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 1,
+  "cashRoundingStep": 0,
+  "coa": "es",
+  "invoicing": "es-verifactu",
+  "phoneCode": "+34"
+}

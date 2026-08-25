@@ -1,0 +1,211 @@
+{
+  "id": "es",
+  "name": "Plan General Contable de Espana",
+  "standard": "PGC 2007",
+  "accounts": {
+    "CASH": {
+      "code": "570",
+      "name": "Caja, euros"
+    },
+    "BANK": {
+      "code": "572",
+      "name": "Bancos c/c a la vista"
+    },
+    "PSP_CLEARING": {
+      "code": "573",
+      "name": "Cobros pendientes de abono"
+    },
+    "ACCOUNTS_RECEIVABLE": {
+      "code": "430",
+      "name": "Clientes"
+    },
+    "INVENTORY": {
+      "code": "300",
+      "name": "Mercaderias"
+    },
+    "SUPPLIES": {
+      "code": "328",
+      "name": "Material de consumo"
+    },
+    "PREPAID": {
+      "code": "480",
+      "name": "Gastos anticipados"
+    },
+    "TAX_RECEIVABLE": {
+      "code": "472",
+      "name": "HP IVA soportado"
+    },
+    "LAND": {
+      "code": "210",
+      "name": "Terrenos y bienes naturales"
+    },
+    "BUILDINGS": {
+      "code": "211",
+      "name": "Construcciones"
+    },
+    "COURT_SURFACE": {
+      "code": "215",
+      "name": "Otras instalaciones - superficie deportiva"
+    },
+    "COURT_STRUCTURE": {
+      "code": "212",
+      "name": "Instalaciones tecnicas"
+    },
+    "LIGHTING": {
+      "code": "2151",
+      "name": "Instalaciones de iluminacion"
+    },
+    "SPORTS_EQUIPMENT": {
+      "code": "213",
+      "name": "Maquinaria y equipamiento"
+    },
+    "IT_EQUIPMENT": {
+      "code": "217",
+      "name": "Equipos proceso de informacion"
+    },
+    "ACCUM_DEPRECIATION": {
+      "code": "281",
+      "name": "Amortizacion acumulada del inmovilizado material"
+    },
+    "ACCOUNTS_PAYABLE": {
+      "code": "400",
+      "name": "Proveedores"
+    },
+    "CUSTOMER_ADVANCES": {
+      "code": "438",
+      "name": "Anticipos de clientes"
+    },
+    "UNEARNED_PACKAGES": {
+      "code": "485",
+      "name": "Ingresos anticipados - bonos"
+    },
+    "UNEARNED_MEMBERSHIPS": {
+      "code": "4851",
+      "name": "Ingresos anticipados - cuotas"
+    },
+    "WAGES_PAYABLE": {
+      "code": "465",
+      "name": "Remuneraciones pendientes de pago"
+    },
+    "PAYROLL_TAX_PAYABLE": {
+      "code": "476",
+      "name": "Organismos de la Seguridad Social acreedores"
+    },
+    "TAX_PAYABLE": {
+      "code": "477",
+      "name": "HP IVA repercutido"
+    },
+    "OTHER_TAX_PAYABLE": {
+      "code": "475",
+      "name": "HP acreedora por conceptos fiscales"
+    },
+    "LOANS_CURRENT": {
+      "code": "520",
+      "name": "Deudas a corto plazo con entidades de credito"
+    },
+    "LOANS_NONCURRENT": {
+      "code": "170",
+      "name": "Deudas a largo plazo con entidades de credito"
+    },
+    "CAPITAL": {
+      "code": "100",
+      "name": "Capital social"
+    },
+    "RETAINED_EARNINGS": {
+      "code": "120",
+      "name": "Remanente"
+    },
+    "OWNER_DRAWINGS": {
+      "code": "551",
+      "name": "Cuenta corriente con socios"
+    },
+    "RENTAL_REVENUE": {
+      "code": "705",
+      "name": "Prestaciones de servicios"
+    },
+    "MEMBERSHIP_REVENUE": {
+      "code": "7051",
+      "name": "Cuotas de socios"
+    },
+    "SCHOOL_REVENUE": {
+      "code": "7052",
+      "name": "Escuela deportiva"
+    },
+    "TOURNAMENT_REVENUE": {
+      "code": "7053",
+      "name": "Torneos"
+    },
+    "SHOP_REVENUE": {
+      "code": "700",
+      "name": "Ventas de mercaderias"
+    },
+    "EQUIPMENT_RENTAL_REVENUE": {
+      "code": "7054",
+      "name": "Alquiler de material"
+    },
+    "NOSHOW_REVENUE": {
+      "code": "759",
+      "name": "Ingresos por servicios diversos"
+    },
+    "BREAKAGE_REVENUE": {
+      "code": "7591",
+      "name": "Bonos caducados"
+    },
+    "COGS": {
+      "code": "600",
+      "name": "Compras de mercaderias"
+    },
+    "WAGES_EXPENSE": {
+      "code": "640",
+      "name": "Sueldos y salarios"
+    },
+    "PAYROLL_TAX_EXPENSE": {
+      "code": "642",
+      "name": "Seguridad Social a cargo de la empresa"
+    },
+    "UTILITIES": {
+      "code": "628",
+      "name": "Suministros"
+    },
+    "MAINTENANCE": {
+      "code": "622",
+      "name": "Reparaciones y conservacion"
+    },
+    "RENT_EXPENSE": {
+      "code": "621",
+      "name": "Arrendamientos y canones"
+    },
+    "INSURANCE": {
+      "code": "625",
+      "name": "Primas de seguros"
+    },
+    "PSP_FEES": {
+      "code": "626",
+      "name": "Servicios bancarios y similares"
+    },
+    "MARKETING": {
+      "code": "627",
+      "name": "Publicidad y propaganda"
+    },
+    "PROFESSIONAL_FEES": {
+      "code": "623",
+      "name": "Servicios de profesionales independientes"
+    },
+    "DEPRECIATION_EXPENSE": {
+      "code": "681",
+      "name": "Amortizacion del inmovilizado material"
+    },
+    "INTEREST_EXPENSE": {
+      "code": "662",
+      "name": "Intereses de deudas"
+    },
+    "TAX_EXPENSE": {
+      "code": "631",
+      "name": "Otros tributos"
+    },
+    "CASH_OVER_SHORT": {
+      "code": "678",
+      "name": "Gastos excepcionales"
+    }
+  }
+}

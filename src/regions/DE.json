@@ -1,0 +1,30 @@
+{
+  "code": "DE",
+  "name": "Deutschland",
+  "locales": [
+    "de-DE",
+    "en"
+  ],
+  "currency": "EUR",
+  "timezone": "Europe/Berlin",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-even",
+    "rates": [
+      {
+        "code": "USt",
+        "name": "Umsatzsteuer",
+        "ppm": 190000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 1,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "eu-en16931",
+  "phoneCode": "+49"
+}

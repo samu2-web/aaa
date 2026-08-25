@@ -1,0 +1,30 @@
+{
+  "code": "CL",
+  "name": "Chile",
+  "locales": [
+    "es-CL",
+    "en"
+  ],
+  "currency": "CLP",
+  "timezone": "America/Santiago",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "IVA",
+        "name": "IVA",
+        "ppm": 190000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 1,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "cl-sii",
+  "phoneCode": "+56"
+}

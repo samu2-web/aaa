@@ -1,0 +1,29 @@
+{
+  "code": "GB",
+  "name": "United Kingdom",
+  "locales": [
+    "en-GB"
+  ],
+  "currency": "GBP",
+  "timezone": "Europe/London",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "VAT",
+        "name": "VAT",
+        "ppm": 200000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 4,
+  "weekStart": 1,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "sequential",
+  "phoneCode": "+44"
+}

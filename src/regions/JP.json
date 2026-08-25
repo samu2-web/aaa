@@ -1,0 +1,30 @@
+{
+  "code": "JP",
+  "name": "Japan",
+  "locales": [
+    "ja-JP",
+    "en"
+  ],
+  "currency": "JPY",
+  "timezone": "Asia/Tokyo",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "CT",
+        "name": "Consumption tax",
+        "ppm": 100000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 4,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "jp-qualified",
+  "phoneCode": "+81"
+}

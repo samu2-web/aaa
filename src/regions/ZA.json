@@ -1,0 +1,29 @@
+{
+  "code": "ZA",
+  "name": "South Africa",
+  "locales": [
+    "en-ZA"
+  ],
+  "currency": "ZAR",
+  "timezone": "Africa/Johannesburg",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "VAT",
+        "name": "VAT",
+        "ppm": 150000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 3,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "sequential",
+  "phoneCode": "+27"
+}

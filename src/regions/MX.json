@@ -1,0 +1,30 @@
+{
+  "code": "MX",
+  "name": "Mexico",
+  "locales": [
+    "es-MX",
+    "en"
+  ],
+  "currency": "MXN",
+  "timezone": "America/Mexico_City",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "rates": [
+      {
+        "code": "IVA",
+        "name": "IVA",
+        "ppm": 160000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 1,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "mx-cfdi",
+  "phoneCode": "+52"
+}

@@ -1,0 +1,39 @@
+{
+  "code": "IN",
+  "name": "India",
+  "locales": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "currency": "INR",
+  "timezone": "Asia/Kolkata",
+  "tax": {
+    "mode": "inclusive",
+    "rounding": "half-up",
+    "compound": false,
+    "rates": [
+      {
+        "code": "CGST",
+        "name": "CGST",
+        "ppm": 90000,
+        "categories": [
+          "*"
+        ]
+      },
+      {
+        "code": "SGST",
+        "name": "SGST",
+        "ppm": 90000,
+        "categories": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "fiscalYearStartMonth": 4,
+  "weekStart": 7,
+  "cashRoundingStep": 0,
+  "coa": "generic",
+  "invoicing": "in-irn",
+  "phoneCode": "+91"
+}
