@@ -9,16 +9,19 @@ Al final, los prompts de continuación fase por fase.
 ## 0. Variables — completá esto antes de pegar
 
 ```
-PAÍS / MONEDA        : [Argentina / ARS]
+PAÍSES DONDE OPERA   : [Argentina hoy; España y México en 12 meses]
 DEPORTES             : [fútbol 5, fútbol 11, pádel, tenis]
 ESCALA HOY           : [1 sede, 6 canchas]
 ESCALA OBJETIVO      : [3 sedes, 20 canchas]
-IMPUESTO A LAS VENTAS: [IVA 21 %]
-FACTURACIÓN ELECTRÓN.: [ARCA/AFIP — sí / no por ahora]
 PASARELA DE PAGO     : [Mercado Pago]
 STACK PREFERIDO      : [Next.js + PostgreSQL + Prisma]  ← o "elegí vos y justificá"
 QUIÉN OPERA          : [recepcionista con tablet + dueño desde el celular]
 ```
+
+> **Sobre el país:** no lo pongas como un dato fijo del sistema. Aunque hoy operes en uno solo,
+> pedí desde el principio que el país sea **configuración y no arquitectura** — el bloque de
+> requisitos internacionales del prompt se encarga de eso. Corregirlo después obliga a tocar el
+> plan de cuentas, los precios y el calendario a la vez.
 
 ---
 
@@ -35,11 +38,10 @@ disciplinas), que funcione igual de bien en una escala pequeña, mediana y grand
 
 **Contexto del cliente**
 ```
-PAÍS / MONEDA        : {{PAÍS / MONEDA}}
+PAÍSES DONDE OPERA   : {{PAÍSES}}
 DEPORTES             : {{DEPORTES}}
 ESCALA HOY           : {{ESCALA HOY}}
 ESCALA OBJETIVO      : {{ESCALA OBJETIVO}}
-IMPUESTO A LAS VENTAS: {{IMPUESTO}}
 PASARELA DE PAGO     : {{PASARELA}}
 STACK PREFERIDO      : {{STACK}}
 QUIÉN OPERA          : {{QUIÉN OPERA}}
@@ -52,6 +54,42 @@ QUIÉN OPERA          : {{QUIÉN OPERA}}
 2. **Recontar el patrimonio con precisión.** Que en cualquier momento yo pueda ver mi **Activo, Pasivo y
    Patrimonio Neto** reales, actualizados y correctos, **sin cargar un solo asiento a mano**. La
    contabilidad debe ser un subproducto automático de operar, no una tarea aparte.
+
+3. **Servir a cualquier país.** El país tiene que ser un dato de configuración, no una decisión de
+   arquitectura. Abrir en un país nuevo debe ser agregar un archivo de configuración, no reescribir
+   el motor de precios ni el de asientos.
+
+**Requisitos de adaptabilidad internacional — no negociables**
+
+Lo que cambia al cruzar una frontera no es el idioma; eso es lo fácil. Es esto, y cada punto tiene que
+ser configuración:
+
+- **Decimales de la moneda.** El yen, el won y el peso chileno no tienen centavos; el dinar kuwaití
+  tiene tres milésimas. Guardá los importes como enteros en la unidad mínima de cada moneda, con la
+  tabla ISO 4217. Nunca `float`, nunca "multiplicá por 100".
+- **Precio con impuesto incluido o sumado en la caja.** La Unión Europea, Reino Unido, Australia y
+  Japón publican el precio final; Estados Unidos y Canadá lo suman en el mostrador. Un solo motor con
+  los tres modos: incluido, sumado y exento.
+- **Cantidad de impuestos.** Uno (IVA), dos sobre la misma base (CGST + SGST en India) o ninguno.
+  Guardá las tasas en partes por millón, para que el 8,875 % de Nueva York sea exacto.
+- **Redondeo de efectivo.** Suiza liquida al múltiplo de 5 céntimos y Australia a 5 centavos aunque la
+  factura diga otra cosa.
+- **Zona horaria por sede, con horario de verano real.** El hemisferio sur cambia al revés y media Asia
+  no cambia. Una hora que no existe no puede aparecer en la grilla, y el cambio de hora no puede mover
+  una reserva ya vendida.
+- **Inicio del ejercicio fiscal.** Enero en la mayoría, abril en Reino Unido, India y Japón, julio en
+  Australia, marzo en Sudáfrica.
+- **Primer día de la semana.** Lunes, domingo (EE.UU., Japón, Brasil) o sábado (Medio Oriente). La
+  agenda tiene que arrancar donde el operador la espera.
+- **Plan de cuentas local.** Éste es el punto clave: las reglas de asiento **nunca** deben nombrar un
+  código de cuenta. Deben nombrar un concepto — `CUSTOMER_ADVANCES`, `RENTAL_REVENUE` — y cada país lo
+  traduce a su plan. La misma regla "la seña es un pasivo" tiene que escribir `2.1.2` en Argentina,
+  `438` en España y `2010` en Estados Unidos sin una línea de código distinta.
+- **Factura electrónica por adaptadores.** ARCA, SII, CFDI, NFS-e, IRN, Verifactu. El dominio no debe
+  conocer ninguna API fiscal concreta; sin credenciales, el adaptador devuelve un borrador y nunca un
+  número fiscal inventado.
+- **Idioma y dirección de lectura.** Catálogos de mensajes como datos, con reserva al inglés, y soporte
+  de derecha a izquierda para árabe, hebreo y persa usando propiedades lógicas de CSS.
 
 **Alcance funcional**
 
@@ -120,6 +158,10 @@ QUIÉN OPERA          : {{QUIÉN OPERA}}
 7. Fechas en UTC + zona horaria de la sede: el horario de verano no puede mover una reserva.
 8. Aislamiento multi-tenant por Row Level Security de PostgreSQL, no por filtros en la aplicación.
 9. Todo movimiento de dinero tiene asiento, y todo asiento tiene evento de origen rastreable.
+10. El dinero ya cobrado se descompone siempre como bruto, aun donde el país publica los precios sin
+    impuesto: sumarle impuesto a plata que ya entró inventa un peso que nadie pagó.
+11. Una pata de asiento con importe cero se descarta, de modo que la misma regla funcione tal cual en
+    un país sin impuesto sobre las ventas.
 
 **Arquitectura**
 
@@ -145,9 +187,11 @@ La recepción debe seguir cobrando si se cae internet (cola local y sincronizaci
      preventivo, torneos, analítica avanzada y simuladores.
 3. Tests desde el principio en lo que duele: solapamiento de reservas bajo concurrencia, cálculo de
    pricing, balance de asientos, devengamiento de packs y membresías, depreciación, cuadre del balance.
-4. Un **seed de demostración** realista: 3 sedes, 12 canchas, 6 meses de historia con reservas, ventas,
-   sueldos, préstamo vigente y activos depreciándose. Al terminar el seed, el balance debe cuadrar en cero
-   y quiero ver los tres estados financieros generados.
+4. Un **seed de demostración** realista y **multipaís**: al menos cuatro clubes en países con moneda,
+   régimen fiscal, plan de cuentas y ejercicio distintos, operando en paralelo sobre el mismo código,
+   con meses de historia de reservas, ventas, sueldos, préstamo vigente y activos depreciándose. Al
+   terminar, los balances de todos deben cuadrar en cero. Es la única forma de comprobar que la
+   adaptabilidad es real y no una promesa del README.
 5. Interfaz en español, pensada para que la recepción cargue una reserva en **3 clics o menos**: si es más
    lento que un cuaderno, el producto fracasa. Vista de agenda densa y legible en tablet.
 6. Explicá cada decisión contable en lenguaje llano cuando la implementes, para que un dueño sin formación
