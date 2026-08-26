@@ -8,7 +8,7 @@
  * cuatro balances tienen que cuadrar en cero.
  */
 import { randomUUID } from 'node:crypto';
-import { withOrg, toBig, toMinor, disconnect, type Tx } from '@canchaos/db';
+import { prisma, withOrg, toBig, toMinor, disconnect, type Tx } from '@canchaos/db';
 import {
   region, fromMajor, money, mulRate, divRound, computeLine, taxTotal, format,
   wallToUtc, wallOf, addDays, ISO_DATE, slotsOfDay,
@@ -300,6 +300,16 @@ export async function seed({ days = 84, endDate = { y: 2026, m: 8, d: 25 }, seed
 
 // ─────────────────────────────── CLI ───────────────────────────────
 if (import.meta.filename === process.argv[1]) {
+  // El seed agrega, no reemplaza. Si ya hay datos -- de una corrida anterior o
+  // de las pruebas, que dejan sus propios clubes -- conviene avisar en vez de
+  // dejar ocho sedes en el selector sin explicacion.
+  const existing = await prisma.$queryRaw<{ n: number }[]>`
+    SELECT count(*)::int AS n FROM organizations`;
+  if (existing[0].n > 0) {
+    console.log(`\n  Aviso: ya hay ${existing[0].n} organizaciones en la base.`);
+    console.log('  El seed agrega, no reemplaza. Para una demo limpia:  npm run db:reset && npm run seed\n');
+  }
+
   const t0 = Date.now();
   console.log('\nGenerando demo de cuatro paises…\n');
   const rows = await seed();

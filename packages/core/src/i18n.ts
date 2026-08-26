@@ -30,6 +30,7 @@ const CATALOGS: Record<string, Record<string, string>> = {
     'report.check': 'Activo − (Pasivo + Patrimonio)', 'asset.cost': 'Costo',
     'asset.accumulated': 'Acumulada', 'asset.bookValue': 'Valor libro', 'asset.months': 'meses',
     'msg.noData': 'No hay datos todavia.',
+    'ctx.fiscal': 'ejercicio: mes {m}', 'ctx.chart': 'plan {p}', 'ctx.noTax': 'sin impuesto',
   },
   en: {
     'app.name': 'CanchaOS', 'nav.calendar': 'Schedule', 'nav.finance': 'Finance',
@@ -54,6 +55,7 @@ const CATALOGS: Record<string, Record<string, string>> = {
     'report.check': 'Assets − (Liabilities + Equity)', 'asset.cost': 'Cost',
     'asset.accumulated': 'Accumulated', 'asset.bookValue': 'Book value', 'asset.months': 'months',
     'msg.noData': 'No data yet.',
+    'ctx.fiscal': 'fiscal year: month {m}', 'ctx.chart': 'chart {p}', 'ctx.noTax': 'no sales tax',
   },
   pt: {
     'app.name': 'CanchaOS', 'nav.calendar': 'Agenda', 'nav.finance': 'Financeiro',
@@ -78,6 +80,7 @@ const CATALOGS: Record<string, Record<string, string>> = {
     'report.check': 'Ativo − (Passivo + Patrimonio)', 'asset.cost': 'Custo',
     'asset.accumulated': 'Acumulada', 'asset.bookValue': 'Valor contabil', 'asset.months': 'meses',
     'msg.noData': 'Ainda nao ha dados.',
+    'ctx.fiscal': 'exercicio: mes {m}', 'ctx.chart': 'plano {p}', 'ctx.noTax': 'sem imposto',
   },
   ar: {
     'app.name': 'CanchaOS', 'nav.calendar': 'الجدول', 'nav.finance': 'المالية',
@@ -102,6 +105,7 @@ const CATALOGS: Record<string, Record<string, string>> = {
     'report.check': 'الأصول − (الخصوم + حقوق الملكية)', 'asset.cost': 'التكلفة',
     'asset.accumulated': 'الإهلاك المتراكم', 'asset.bookValue': 'القيمة الدفترية', 'asset.months': 'شهر',
     'msg.noData': 'لا توجد بيانات بعد.',
+    'ctx.fiscal': 'السنة المالية: الشهر {m}', 'ctx.chart': 'دليل {p}', 'ctx.noTax': 'بدون ضريبة',
   },
 };
 

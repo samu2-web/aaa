@@ -56,11 +56,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
 
         <div className="ctx">
           <b>{current.regionCode} · {current.currency}</b>
-          <b>{reg.tax.rates?.map((r) => `${r.code} ${r.ppm / 10000}%`).join(' + ') || 'sin impuesto'}</b>
+          <b>{reg.tax.rates?.map((r) => `${r.code} ${r.ppm / 10000}%`).join(' + ') || t['ctx.noTax']}</b>
           <b>{reg.tax.mode === 'inclusive' ? t['msg.taxIncluded'] : reg.tax.mode === 'exclusive' ? t['msg.taxAdded'] : '—'}</b>
           <b>{current.timezone}</b>
-          <b>plan {current.coaPack}</b>
-          <b>ejercicio: mes {reg.fiscalYearStartMonth}</b>
+          <b>{t['ctx.chart'].replace('{p}', current.coaPack)}</b>
+          <b>{t['ctx.fiscal'].replace('{m}', String(reg.fiscalYearStartMonth))}</b>
         </div>
       </header>
 
@@ -172,7 +172,7 @@ async function FinanceView({ ctx, lang, t }: { ctx: Awaited<ReturnType<typeof ve
         <div className={`card ${bs.balanced ? 'ok' : 'bad'}`}>
           <div className="k">{bs.balanced ? t['msg.balanced'] : t['msg.unbalanced']}</div>
           <div className="v">{f(bs.difference)}</div>
-          <div className="s">{t['report.check']} · plan {ctx.coaPack}</div>
+          <div className="s">{t['report.check']} · {t['ctx.chart'].replace('{p}', ctx.coaPack)}</div>
         </div>
       </div>
       <div className="cols">
