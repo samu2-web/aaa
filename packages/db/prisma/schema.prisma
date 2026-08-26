@@ -1,0 +1,691 @@
+// CanchaOS — modelo de datos.
+//
+// Tres reglas transversales:
+//   · Los importes son BigInt en la unidad minima de la moneda. Int de 32 bits
+//     no alcanza: 30 millones de pesos argentinos en centavos son 3.000.000.000.
+//   · Los instantes del dominio son epoch en milisegundos (BigInt), con la zona
+//     horaria de la sede al lado. Los metadatos usan DateTime.
+//   · Todo lleva organization_id: el aislamiento se aplica con Row Level
+//     Security en la base, no con un WHERE que alguien puede olvidar.
+//
+// Lo que Prisma no sabe expresar vive en prisma/policies.sql: la restriccion de
+// exclusion por rango, las politicas de RLS y las reglas que hacen el mayor
+// inmutable.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────── nucleo ───────────────────────────────
+
+model Organization {
+  id               String   @id
+  name             String
+  regionCode       String   @map("region_code")
+  coaPack          String   @map("coa_pack")
+  baseCurrency     String   @map("base_currency")
+  fiscalStartMonth Int      @default(1) @map("fiscal_start_month")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  venues       Venue[]
+  courts       Court[]
+  customers    Customer[]
+  accounts     Account[]
+  costCenters  CostCenter[]
+  postingRules PostingRule[]
+
+  @@map("organizations")
+}
+
+model Venue {
+  id          String @id
+  orgId       String @map("org_id")
+  name        String
+  regionCode  String @map("region_code")
+  timezone    String
+  locale      String
+  currency    String
+  openTime    String @default("08:00") @map("open_time")
+  closeTime   String @default("23:00") @map("close_time")
+  address     String?
+
+  org      Organization @relation(fields: [orgId], references: [id])
+  courts   Court[]
+  bookings Booking[]
+  assets   Asset[]
+
+  @@index([orgId])
+  @@map("venues")
+}
+
+model Court {
+  id             String  @id
+  orgId          String  @map("org_id")
+  venueId        String  @map("venue_id")
+  parentCourtId  String? @map("parent_court_id")
+  name           String
+  sport          String
+  surface        String?
+  slotMinutes    Int     @map("slot_minutes")
+  minDurationMin Int     @default(60) @map("min_duration_min")
+  maxDurationMin Int     @default(180) @map("max_duration_min")
+  bufferMinutes  Int     @default(0) @map("buffer_minutes")
+  hasLighting    Boolean @default(true) @map("has_lighting")
+  costCenterId   String? @map("cost_center_id")
+  active         Boolean @default(true)
+
+  org        Organization @relation(fields: [orgId], references: [id])
+  venue      Venue        @relation(fields: [venueId], references: [id])
+  parent     Court?       @relation("CourtTree", fields: [parentCourtId], references: [id])
+  children   Court[]      @relation("CourtTree")
+  costCenter CostCenter?  @relation(fields: [costCenterId], references: [id])
+  priceRules PriceRule[]
+  bookings   Booking[]
+  slots      BookingSlot[]
+
+  @@index([venueId])
+  @@map("courts")
+}
+
+model CostCenter {
+  id      String  @id
+  orgId   String  @map("org_id")
+  venueId String? @map("venue_id")
+  name    String
+
+  org    Organization @relation(fields: [orgId], references: [id])
+  courts Court[]
+
+  @@index([orgId])
+  @@map("cost_centers")
+}
+
+model User {
+  id     String @id
+  email  String @unique
+  name   String
+  locale String @default("es")
+
+  memberships OrgMember[]
+
+  @@map("users")
+}
+
+model OrgMember {
+  id      String @id
+  userId  String @map("user_id")
+  orgId   String @map("org_id")
+  venueId String? @map("venue_id")
+  role    Role
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, orgId, venueId])
+  @@index([orgId])
+  @@map("org_members")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  FRONT_DESK
+  MAINTENANCE
+  ACCOUNTANT
+  CUSTOMER
+}
+
+model AuditLog {
+  id       String   @id
+  orgId    String   @map("org_id")
+  actorId  String?  @map("actor_id")
+  action   String
+  entity   String
+  entityId String   @map("entity_id")
+  before   Json?
+  after    Json?
+  at       DateTime @default(now())
+
+  @@index([orgId, at])
+  @@map("audit_log")
+}
+
+// ───────────────────────── reservas y capacidad ─────────────────────────
+
+model Customer {
+  id          String   @id
+  orgId       String   @map("org_id")
+  name        String
+  email       String?
+  phoneE164   String?  @map("phone_e164")
+  locale      String   @default("es")
+  level       String?
+  noShowCount Int      @default(0) @map("no_show_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  org      Organization @relation(fields: [orgId], references: [id])
+  bookings Booking[]
+
+  @@index([orgId])
+  @@map("customers")
+}
+
+model Booking {
+  id         String        @id
+  orgId      String        @map("org_id")
+  venueId    String        @map("venue_id")
+  courtId    String        @map("court_id")
+  customerId String?       @map("customer_id")
+  startUtc   BigInt        @map("start_utc")
+  endUtc     BigInt        @map("end_utc")
+  localDate  String        @map("local_date")
+  slotCount  Int           @map("slot_count")
+  status     BookingStatus
+  source     BookingSource @default(FRONT_DESK)
+  seriesId   String?       @map("series_id")
+  policyId   String?       @map("policy_id")
+  currency   String
+  netMinor   BigInt        @map("net_minor")
+  taxMinor   BigInt        @map("tax_minor")
+  grossMinor BigInt        @map("gross_minor")
+  paidMinor  BigInt        @default(0) @map("paid_minor")
+  createdBy  String?       @map("created_by")
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  venue    Venue           @relation(fields: [venueId], references: [id])
+  court    Court           @relation(fields: [courtId], references: [id])
+  customer Customer?       @relation(fields: [customerId], references: [id])
+  slots    BookingSlot[]
+  players  BookingPlayer[]
+  payments Payment[]
+
+  @@index([venueId, localDate])
+  @@index([courtId, startUtc])
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  PENDING
+  DEPOSIT
+  PAID
+  PLAYED
+  NO_SHOW
+  CANCELLED
+}
+
+enum BookingSource {
+  FRONT_DESK
+  ONLINE
+  RECURRING
+  TOURNAMENT
+  BLOCK
+}
+
+/// La garantia portable contra la doble reserva: un turno de una cancha
+/// solo puede pertenecer a una reserva. Funciona en cualquier motor.
+model BookingSlot {
+  courtId      String @map("court_id")
+  slotStartUtc BigInt @map("slot_start_utc")
+  bookingId    String @map("booking_id")
+  orgId        String @map("org_id")
+
+  court   Court   @relation(fields: [courtId], references: [id])
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@id([courtId, slotStartUtc])
+  @@index([bookingId])
+  @@map("booking_slots")
+}
+
+model BookingSeries {
+  id          String  @id
+  orgId       String  @map("org_id")
+  courtId     String  @map("court_id")
+  customerId  String? @map("customer_id")
+  weekday     Int
+  startMin    Int     @map("start_min")
+  durationMin Int     @map("duration_min")
+  validFrom   String  @map("valid_from")
+  validTo     String  @map("valid_to")
+
+  @@index([courtId])
+  @@map("booking_series")
+}
+
+model BookingPlayer {
+  id          String @id
+  orgId       String @map("org_id")
+  bookingId   String @map("booking_id")
+  customerId  String @map("customer_id")
+  shareMinor  BigInt @map("share_minor")
+  paidMinor   BigInt @default(0) @map("paid_minor")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, customerId])
+  @@map("booking_players")
+}
+
+model Block {
+  id      String @id
+  orgId   String @map("org_id")
+  courtId String @map("court_id")
+  fromUtc BigInt @map("from_utc")
+  toUtc   BigInt @map("to_utc")
+  reason  String
+
+  @@index([courtId, fromUtc])
+  @@map("blocks")
+}
+
+model WaitlistEntry {
+  id         String    @id
+  orgId      String    @map("org_id")
+  venueId    String    @map("venue_id")
+  courtId    String?   @map("court_id")
+  customerId String    @map("customer_id")
+  windowFrom BigInt    @map("window_from")
+  windowTo   BigInt    @map("window_to")
+  notifiedAt DateTime? @map("notified_at")
+  expiresAt  DateTime? @map("expires_at")
+  status     String    @default("waiting")
+
+  @@index([venueId, status])
+  @@map("waitlist_entries")
+}
+
+model CancellationPolicy {
+  id             String @id
+  orgId          String @map("org_id")
+  name           String
+  hoursBefore    Int    @map("hours_before")
+  refundPercent  Int    @map("refund_percent")
+  penaltyPercent Int    @map("penalty_percent")
+
+  @@index([orgId])
+  @@map("cancellation_policies")
+}
+
+// ─────────────────────────────── precios ───────────────────────────────
+
+model PriceRule {
+  id                      String  @id
+  orgId                   String  @map("org_id")
+  courtId                 String? @map("court_id")
+  venueId                 String? @map("venue_id")
+  weekday                 Int     @default(0)
+  startMin                Int     @default(0) @map("start_min")
+  endMin                  Int     @default(1440) @map("end_min")
+  seasonFrom              String? @map("season_from")
+  seasonTo                String? @map("season_to")
+  priceMinor              BigInt  @map("price_minor")
+  memberPriceMinor        BigInt? @map("member_price_minor")
+  lightingSurchargeMinor  BigInt? @map("lighting_surcharge_minor")
+  priority                Int     @default(0)
+  label                   String  @default("")
+
+  court Court? @relation(fields: [courtId], references: [id])
+
+  @@index([courtId, weekday])
+  @@map("price_rules")
+}
+
+model Coupon {
+  id        String   @id
+  orgId     String   @map("org_id")
+  code      String
+  kind      String
+  value     Int
+  validFrom DateTime @map("valid_from")
+  validTo   DateTime @map("valid_to")
+  maxUses   Int      @map("max_uses")
+  usedCount Int      @default(0) @map("used_count")
+
+  @@unique([orgId, code])
+  @@map("coupons")
+}
+
+// ───────────────────── socios, packs y prepagos ─────────────────────
+
+model MembershipPlan {
+  id           String @id
+  orgId        String @map("org_id")
+  name         String
+  priceMinor   BigInt @map("price_minor")
+  periodMonths Int    @map("period_months")
+  taxCategory  String @default("membership") @map("tax_category")
+  benefits     Json?
+
+  memberships CustomerMembership[]
+
+  @@index([orgId])
+  @@map("membership_plans")
+}
+
+model CustomerMembership {
+  id            String    @id
+  orgId         String    @map("org_id")
+  customerId    String    @map("customer_id")
+  planId        String    @map("plan_id")
+  status        String    @default("active")
+  startedAt     DateTime  @map("started_at")
+  nextChargeAt  DateTime? @map("next_charge_at")
+  /// Lo cobrado y no devengado todavia: es PASIVO, no ingreso.
+  unearnedMinor BigInt    @default(0) @map("unearned_minor")
+
+  plan MembershipPlan @relation(fields: [planId], references: [id])
+
+  @@index([customerId])
+  @@map("customer_memberships")
+}
+
+model CreditPack {
+  id           String @id
+  orgId        String @map("org_id")
+  name         String
+  hours        Int
+  priceMinor   BigInt @map("price_minor")
+  validityDays Int    @map("validity_days")
+
+  sold CustomerPack[]
+
+  @@index([orgId])
+  @@map("credit_packs")
+}
+
+model CustomerPack {
+  id             String   @id
+  orgId          String   @map("org_id")
+  customerId     String   @map("customer_id")
+  packId         String   @map("pack_id")
+  hoursRemaining Int      @map("hours_remaining")
+  /// Idem: horas compradas y no jugadas son deuda con el cliente.
+  unearnedMinor  BigInt   @map("unearned_minor")
+  expiresAt      DateTime @map("expires_at")
+
+  pack CreditPack @relation(fields: [packId], references: [id])
+
+  @@index([customerId])
+  @@map("customer_packs")
+}
+
+// ──────────────────────── punto de venta ────────────────────────
+
+model Product {
+  id          String  @id
+  orgId       String  @map("org_id")
+  sku         String
+  name        String
+  taxCategory String  @default("shop") @map("tax_category")
+  priceMinor  BigInt  @map("price_minor")
+  active      Boolean @default(true)
+
+  moves StockMove[]
+
+  @@unique([orgId, sku])
+  @@map("products")
+}
+
+model StockMove {
+  id             String   @id
+  orgId          String   @map("org_id")
+  productId      String   @map("product_id")
+  venueId        String   @map("venue_id")
+  qty            Int
+  unitCostMinor  BigInt   @map("unit_cost_minor")
+  kind           String
+  at             DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([productId, at])
+  @@map("stock_moves")
+}
+
+model CashSession {
+  id              String    @id
+  orgId           String    @map("org_id")
+  venueId         String    @map("venue_id")
+  openedBy        String    @map("opened_by")
+  openedAt        DateTime  @map("opened_at")
+  closedAt        DateTime? @map("closed_at")
+  expectedMinor   BigInt    @default(0) @map("expected_minor")
+  countedMinor    BigInt?   @map("counted_minor")
+  differenceMinor BigInt?   @map("difference_minor")
+
+  @@index([venueId, openedAt])
+  @@map("cash_sessions")
+}
+
+// ────────────────────── activos y operaciones ──────────────────────
+
+model Asset {
+  id                String  @id
+  orgId             String  @map("org_id")
+  venueId           String? @map("venue_id")
+  costCenterId      String? @map("cost_center_id")
+  accountKey        String  @map("account_key")
+  name              String
+  currency          String
+  costMinor         BigInt  @map("cost_minor")
+  residualMinor     BigInt  @default(0) @map("residual_minor")
+  lifeMonths        Int     @map("life_months")
+  method            String  @default("straight_line")
+  /// Para el cesped: la vida util se mide en horas jugadas, que el sistema ya tiene.
+  unitsTotal        Int?    @map("units_total")
+  unitsUsed         Int     @default(0) @map("units_used")
+  inServiceUtc      BigInt  @map("in_service_utc")
+  depreciatedMonths Int     @default(0) @map("depreciated_months")
+
+  venue Venue? @relation(fields: [venueId], references: [id])
+
+  @@index([orgId])
+  @@map("assets")
+}
+
+model MaintenancePlan {
+  id          String    @id
+  orgId       String    @map("org_id")
+  assetId     String    @map("asset_id")
+  everyMonths Int?      @map("every_months")
+  everyHours  Int?      @map("every_hours")
+  lastRunAt   DateTime? @map("last_run_at")
+
+  @@index([assetId])
+  @@map("maintenance_plans")
+}
+
+model WorkOrder {
+  id        String    @id
+  orgId     String    @map("org_id")
+  assetId   String?   @map("asset_id")
+  courtId   String?   @map("court_id")
+  kind      String
+  dueAt     DateTime  @map("due_at")
+  doneAt    DateTime? @map("done_at")
+  costMinor BigInt    @default(0) @map("cost_minor")
+  notes     String?
+
+  @@index([orgId, dueAt])
+  @@map("work_orders")
+}
+
+// ───────────────────────── contabilidad ─────────────────────────
+
+model Account {
+  orgId String      @map("org_id")
+  key   String
+  code  String
+  name  String
+  type  AccountType
+
+  org Organization @relation(fields: [orgId], references: [id])
+
+  @@id([orgId, key])
+  @@index([orgId, code])
+  @@map("accounts")
+}
+
+enum AccountType {
+  asset
+  contra_asset
+  liability
+  equity
+  contra_equity
+  revenue
+  expense
+}
+
+/// Las reglas de asiento viven en tabla, no en el codigo: cambiar como se
+/// contabiliza un evento no deberia requerir un despliegue.
+model PostingRule {
+  id        String  @id
+  orgId     String? @map("org_id")
+  eventType String  @map("event_type")
+  memo      String  @default("")
+  legs      Json
+  active    Boolean @default(true)
+
+  org Organization? @relation(fields: [orgId], references: [id])
+
+  @@unique([orgId, eventType])
+  @@map("posting_rules")
+}
+
+model JournalEntry {
+  id          String  @id
+  orgId       String  @map("org_id")
+  venueId     String? @map("venue_id")
+  occurredAt  BigInt  @map("occurred_at")
+  fiscalYear  String  @map("fiscal_year")
+  currency    String
+  eventType   String  @map("event_type")
+  /// Idempotencia: un evento, un asiento. Un reintento no duplica nada.
+  eventKey    String  @map("event_key")
+  sourceType  String? @map("source_type")
+  sourceId    String? @map("source_id")
+  memo        String  @default("")
+  reversesId  String? @map("reverses_id")
+  periodId    String? @map("period_id")
+
+  lines    JournalLine[]
+  taxLines TaxLine[]
+  reverses JournalEntry?  @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy JournalEntry[] @relation("Reversal")
+
+  @@unique([orgId, eventKey])
+  @@index([orgId, occurredAt])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id           String @id
+  entryId      String @map("entry_id")
+  orgId        String @map("org_id")
+  accountKey   String @map("account_key")
+  accountCode  String @map("account_code")
+  side         Side
+  amountMinor  BigInt @map("amount_minor")
+  costCenterId String? @map("cost_center_id")
+  occurredAt   BigInt @map("occurred_at")
+
+  entry JournalEntry @relation(fields: [entryId], references: [id])
+
+  @@index([orgId, accountKey, occurredAt])
+  @@index([entryId])
+  @@map("journal_lines")
+}
+
+enum Side {
+  debit
+  credit
+}
+
+model Period {
+  id       String    @id
+  orgId    String    @map("org_id")
+  fromUtc  BigInt    @map("from_utc")
+  toUtc    BigInt    @map("to_utc")
+  status   String    @default("open")
+  closedBy String?   @map("closed_by")
+  closedAt DateTime? @map("closed_at")
+
+  @@unique([orgId, fromUtc])
+  @@map("periods")
+}
+
+model TaxLine {
+  id          String  @id
+  orgId       String  @map("org_id")
+  entryId     String  @map("entry_id")
+  code        String
+  direction   String
+  baseMinor   BigInt  @map("base_minor")
+  ratePpm     Int     @map("rate_ppm")
+  amountMinor BigInt  @map("amount_minor")
+  documentId  String? @map("document_id")
+
+  entry JournalEntry @relation(fields: [entryId], references: [id])
+
+  @@index([orgId, direction])
+  @@map("tax_lines")
+}
+
+model Document {
+  id         String   @id
+  orgId      String   @map("org_id")
+  kind       String
+  number     String
+  adapterId  String   @map("adapter_id")
+  externalId String?  @map("external_id")
+  status     String
+  customerId String?  @map("customer_id")
+  totalMinor BigInt   @map("total_minor")
+  issuedAt   DateTime @map("issued_at")
+
+  @@unique([orgId, kind, number])
+  @@map("documents")
+}
+
+// ─────────────────────────── integracion ───────────────────────────
+
+model Payment {
+  id          String    @id
+  orgId       String    @map("org_id")
+  bookingId   String?   @map("booking_id")
+  customerId  String?   @map("customer_id")
+  methodId    String    @map("method_id")
+  /// A que cuenta contable entra: CASH, BANK o PSP_CLEARING.
+  accountKey  String    @map("account_key")
+  amountMinor BigInt    @map("amount_minor")
+  currency    String
+  status      String    @default("settled")
+  externalId  String?   @map("external_id")
+  feeMinor    BigInt?   @map("fee_minor")
+  settledAt   DateTime? @map("settled_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  booking Booking? @relation(fields: [bookingId], references: [id])
+
+  @@index([orgId, createdAt])
+  @@map("payments")
+}
+
+/// Bandeja de salida: la operacion publica, la contabilidad consume.
+model DomainEvent {
+  id         String    @id
+  orgId      String    @map("org_id")
+  type       String
+  payload    Json
+  occurredAt BigInt    @map("occurred_at")
+  postedAt   DateTime? @map("posted_at")
+  attempts   Int       @default(0)
+
+  @@index([orgId, postedAt])
+  @@map("domain_events")
+}

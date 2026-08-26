@@ -1,0 +1,15 @@
+{
+  "name": "@canchaos/db",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@canchaos/core": "*",
+    "@prisma/client": "^6"
+  }
+}

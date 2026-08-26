@@ -1,16 +1,32 @@
 {
   "name": "canchaos",
-  "version": "0.1.0",
-  "description": "Gestion de distritos deportivos, adaptable a cualquier pais",
+  "version": "0.2.0",
+  "private": true,
   "type": "module",
-  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test --experimental-sqlite",
-    "seed": "node --experimental-sqlite src/seed.js",
-    "start": "node --experimental-sqlite src/app/server.js",
-    "dev": "node --experimental-sqlite src/seed.js && node --experimental-sqlite src/app/server.js"
+    "db:start": "pg_ctlcluster 16 main start || true",
+    "db:push": "node --env-file=.env packages/db/scripts/push.mjs",
+    "db:generate": "npx prisma generate --schema packages/db/prisma/schema.prisma",
+    "db:reset": "node --env-file=.env packages/db/scripts/push.mjs --reset",
+    "seed": "node --env-file=.env scripts/seed.ts",
+    "test": "node --env-file=.env --test test/*.test.ts",
+    "dev": "npm --workspace apps/web run dev",
+    "build": "npm --workspace apps/web run build",
+    "start": "npm --workspace apps/web run start"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "prisma": "^6",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@prisma/client": "^6"
   }
 }

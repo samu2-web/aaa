@@ -250,11 +250,21 @@ Notification      orgId · channel (whatsapp|email|push) · to · template · pa
 
 ## 5. Backlog por fases
 
-### Fase 0 · Migración *(5–7 días, sin funciones nuevas)*
-Monorepo TypeScript. `packages/core` y las tablas de datos se mudan intactas. Prisma y PostgreSQL
-con RLS y restricción de exclusión. Las 47 pruebas existentes se portan y tienen que seguir en
-verde: son el contrato de que nada cambió. Al terminar, los invariantes 5 y 8 pasan de escritos a
-garantizados.
+### Fase 0 · Migración — **terminada**
+Monorepo TypeScript sin paso de compilación. `packages/core`, `packages/ledger` y
+`packages/adapters` se mudaron intactos; se reescribieron sólo la persistencia (Prisma sobre
+PostgreSQL) y la interfaz (Next.js 16). Los invariantes 5 y 8 pasaron de escritos a garantizados:
+`EXCLUDE USING gist` y Row Level Security con rol sin superusuario, ambos probados. Se añadió un
+disparador que hace el mayor append-only en la base, no sólo por convención.
+
+Las 47 pruebas se portaron y siguen en verde; se sumaron 15 más que antes eran imposibles —
+aislamiento entre organizaciones, solape parcial fuera de grilla, canchas padre-hijo y contratos
+de los adaptadores. Total: **62**.
+
+Dos hallazgos de la migración, ambos del propio RLS actuando como red:
+- `venueContext` buscaba la sede sin contexto de organización. Averiguar de quién es una sede es
+  justo la consulta que RLS debe impedir; la organización ahora se recibe, no se deduce.
+- El seed enumeraba canchas con el cliente crudo y no veía ninguna. Mismo motivo.
 
 ### Fase 1 · MVP operativo *(6–8 semanas)*
 Roles y bitácora de auditoría. Agenda con arrastrar y soltar, turnos fijos recurrentes, bloqueos de
